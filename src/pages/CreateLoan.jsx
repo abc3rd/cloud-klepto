@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ArrowLeft, Send } from "lucide-react";
 import { motion } from "framer-motion";
 import SmartPhotoCapture from "../components/loans/SmartPhotoCapture";
+import { recordLedgerEvent } from "../hooks/useLedger";
 import { format } from "date-fns";
 
 export default function CreateLoan() {
@@ -35,8 +36,15 @@ export default function CreateLoan() {
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.LoanItem.create(data),
-    onSuccess: () => {
+    onSuccess: (newLoan) => {
       queryClient.invalidateQueries({ queryKey: ["loans"] });
+      // Record ledger entry — borrower must acknowledge the loan
+      recordLedgerEvent({
+        loan: newLoan,
+        event_type: "loan_created",
+        event_detail: `Loaned due ${newLoan.due_date}${newLoan.notes ? ` · ${newLoan.notes}` : ""}`,
+        requires_confirmation: true,
+      });
       navigate("/");
     },
   });

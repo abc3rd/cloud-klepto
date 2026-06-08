@@ -1,0 +1,74 @@
+{
+  "name": "TradeLedgerEntry",
+  "type": "object",
+  "properties": {
+    "party_a_email": {
+      "type": "string",
+      "description": "Alphabetically first email (ensures consistent pair key)"
+    },
+    "party_b_email": {
+      "type": "string",
+      "description": "Alphabetically second email"
+    },
+    "party_a_name": {
+      "type": "string"
+    },
+    "party_b_name": {
+      "type": "string"
+    },
+    "loan_id": {
+      "type": "string",
+      "description": "Reference to the LoanItem"
+    },
+    "item_name": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "loan_created",
+        "return_submitted",
+        "return_confirmed",
+        "extension_requested",
+        "payment_recorded",
+        "marked_lost",
+        "marked_stolen",
+        "converted_to_lease"
+      ],
+      "description": "Type of trade event"
+    },
+    "event_detail": {
+      "type": "string",
+      "description": "Human-readable summary"
+    },
+    "initiated_by_email": {
+      "type": "string",
+      "description": "Who triggered this event"
+    },
+    "confirmed_by_a": {
+      "type": "boolean",
+      "default": false
+    },
+    "confirmed_by_b": {
+      "type": "boolean",
+      "default": false
+    },
+    "requires_confirmation": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether both parties must acknowledge"
+    },
+    "event_date": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "party_a_email",
+    "party_b_email",
+    "loan_id",
+    "item_name",
+    "event_type",
+    "initiated_by_email"
+  ]
+}

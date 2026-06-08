@@ -17,6 +17,7 @@ import SummaryChart from "../components/dashboard/SummaryChart";
 import QuickStats from "../components/dashboard/QuickStats";
 import LoanCalendar from "../components/dashboard/LoanCalendar";
 import TopItemsLeaderboard from "../components/dashboard/TopItemsLeaderboard";
+import PendingLedgerAlerts from "../components/dashboard/PendingLedgerAlerts";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -213,6 +214,9 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+
+        {/* Pending Ledger Confirmations */}
+        <PendingLedgerAlerts userEmail={user?.email} />
 
         {/* Alerts */}
         {alerts.length > 0 && (

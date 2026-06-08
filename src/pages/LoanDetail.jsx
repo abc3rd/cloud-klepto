@@ -19,6 +19,8 @@ import ItemHistoryLog from "../components/loans/ItemHistoryLog";
 import ExtensionRequest from "../components/loans/ExtensionRequest";
 import ConvertToLease from "../components/loans/ConvertToLease";
 import PaymentPanel from "../components/loans/PaymentPanel";
+import PeerLedger from "../components/loans/PeerLedger";
+import { recordLedgerEvent } from "../hooks/useLedger";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function LoanDetail() {
@@ -96,23 +98,58 @@ export default function LoanDetail() {
         return_date: format(new Date(), "yyyy-MM-dd"),
         condition_at_return: returnCondition,
       },
+    }, {
+      onSuccess: () => recordLedgerEvent({
+        loan,
+        event_type: "return_submitted",
+        event_detail: `Returned in ${returnCondition.replace("_", " ")} condition`,
+        requires_confirmation: true,
+      }),
     });
   };
 
   const handleConfirmReturn = () => {
-    updateMutation.mutate({ data: { status: "returned" } });
+    updateMutation.mutate({ data: { status: "returned" } }, {
+      onSuccess: () => recordLedgerEvent({
+        loan,
+        event_type: "return_confirmed",
+        event_detail: `Lender confirmed receipt of "${loan.item_name}"`,
+        requires_confirmation: false,
+      }),
+    });
   };
 
   const handleRequestBack = () => {
-    updateMutation.mutate({ data: { status: "requested_back" } });
+    updateMutation.mutate({ data: { status: "requested_back" } }, {
+      onSuccess: () => recordLedgerEvent({
+        loan,
+        event_type: "return_submitted",
+        event_detail: `Lender requested "${loan.item_name}" back`,
+        requires_confirmation: true,
+      }),
+    });
   };
 
   const handleMarkLost = () => {
-    updateMutation.mutate({ data: { status: "lost" } });
+    updateMutation.mutate({ data: { status: "lost" } }, {
+      onSuccess: () => recordLedgerEvent({
+        loan,
+        event_type: "marked_lost",
+        event_detail: `"${loan.item_name}" marked as lost`,
+        requires_confirmation: true,
+      }),
+    });
   };
 
   const handleMarkStolen = () => {
-    updateMutation.mutate({ data: { status: "stolen" } });
+    updateMutation.mutate({ data: { status: "stolen" } }, {
+      onSuccess: () => recordLedgerEvent({
+        loan,
+        event_type: "marked_stolen",
+        event_detail: `"${loan.item_name}" marked as stolen`,
+        requires_confirmation: true,
+      }),
+    });
   };
 
   return (
@@ -375,6 +412,17 @@ export default function LoanDetail() {
         )}
         {showLease && (
           <ConvertToLease loan={loan} onClose={() => setShowLease(false)} />
+        )}
+
+        {/* Peer Trade Ledger */}
+        {loan.lender_email && loan.borrower_email && (
+          <PeerLedger
+            lenderEmail={loan.lender_email}
+            borrowerEmail={loan.borrower_email}
+            lenderName={loan.lender_name}
+            borrowerName={loan.borrower_name}
+            currentUserEmail={user?.email}
+          />
         )}
 
         {/* Item History */}
