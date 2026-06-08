@@ -1,0 +1,17 @@
+{
+  "name": "PushSubscription",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string"
+    },
+    "subscription_json": {
+      "type": "string",
+      "description": "JSON-serialized PushSubscription object"
+    }
+  },
+  "required": [
+    "user_email",
+    "subscription_json"
+  ]
+}

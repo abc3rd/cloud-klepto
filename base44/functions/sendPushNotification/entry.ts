@@ -15,15 +15,23 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC, VAPID_PRIVATE);
 
   const body = await req.json();
-  const { subscription, title, message, url, tag } = body;
+  const { user_email, title, message, url, tag } = body;
 
-  if (!subscription || !title) {
-    return Response.json({ error: 'subscription and title are required' }, { status: 400 });
+  if (!user_email || !title) {
+    return Response.json({ error: 'user_email and title are required' }, { status: 400 });
   }
+
+  const subs = await base44.asServiceRole.entities.PushSubscription.filter({ user_email });
+  if (subs.length === 0) return Response.json({ sent: false, reason: 'no subscription found' });
 
   const payload = JSON.stringify({ title, body: message || '', url: url || '/', tag: tag || 'cloudklepto' });
 
-  await webpush.sendNotification(subscription, payload);
+  let sent = 0;
+  for (const sub of subs) {
+    const subscription = JSON.parse(sub.subscription_json);
+    await webpush.sendNotification(subscription, payload);
+    sent++;
+  }
 
-  return Response.json({ sent: true });
+  return Response.json({ sent });
 });
