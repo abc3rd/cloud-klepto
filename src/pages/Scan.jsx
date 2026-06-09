@@ -1,19 +1,15 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ScanLine, QrCode } from "lucide-react";
+import { ScanLine, QrCode } from "lucide-react";
+import MobileHeader from "../components/layout/MobileHeader";
 import { motion } from "framer-motion";
 
 export default function Scan() {
   const navigate = useNavigate();
 
   return (
-    <div className="px-5 pt-14 pb-4 min-h-screen bg-background">
-      <div className="flex items-center gap-3 mb-8">
-        <Button variant="ghost" size="icon" className="rounded-full" onClick={() => navigate(-1)}>
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <h1 className="text-lg font-bold">Scan to Lend</h1>
-      </div>
+    <div className="px-5 pb-4 min-h-screen bg-background">
+      <MobileHeader title="Scan to Lend" />
 
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}

@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Send } from "lucide-react";
+import { Send } from "lucide-react";
+import MobileHeader from "../components/layout/MobileHeader";
 import { motion } from "framer-motion";
 import SmartPhotoCapture from "../components/loans/SmartPhotoCapture";
 import { recordLedgerEvent } from "../hooks/useLedger";
@@ -64,18 +65,8 @@ export default function CreateLoan() {
   const updateField = (key, value) => setForm((p) => ({ ...p, [key]: value }));
 
   return (
-    <div className="px-5 pt-14 pb-4">
-      <div className="flex items-center gap-3 mb-8">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full"
-          onClick={() => navigate(-1)}
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <h1 className="text-lg font-bold">New Loan</h1>
-      </div>
+    <div className="px-5 pb-4">
+      <MobileHeader title="New Loan" />
 
       <motion.form
         onSubmit={handleSubmit}

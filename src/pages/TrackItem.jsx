@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, MapPin, Wifi, Bluetooth, ExternalLink, Package } from "lucide-react";
+import { MapPin, Wifi, Bluetooth, ExternalLink, Package } from "lucide-react";
+import MobileHeader from "../components/layout/MobileHeader";
 import { motion } from "framer-motion";
 
 const TRACKER_TYPES = [
@@ -62,13 +63,8 @@ export default function TrackItem() {
   const trackedLoans = activeLoans.filter((l) => l.tracker_type);
 
   return (
-    <div className="px-5 pt-14 pb-4">
-      <div className="flex items-center gap-3 mb-6">
-        <Button variant="ghost" size="icon" className="rounded-full" onClick={() => navigate(-1)}>
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <h1 className="text-lg font-bold">Track Loaned Items</h1>
-      </div>
+    <div className="px-5 pb-4">
+      <MobileHeader title="Track Loaned Items" />
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
         {/* Info banner */}

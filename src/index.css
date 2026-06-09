@@ -98,7 +98,8 @@ body {
 }
 
 /* Native-feel: no text selection on interactive elements */
-button, nav, a {
+button, nav, a, [role="button"], [role="tab"], [role="option"],
+select, label, .select-none {
   user-select: none;
   -webkit-user-select: none;
 }

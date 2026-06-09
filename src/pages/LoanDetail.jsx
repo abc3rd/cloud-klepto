@@ -8,9 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
-  ArrowLeft, Package, Calendar, User, Clock, Camera,
+  Package, Calendar, User, Clock, Camera,
   RotateCcw, AlertTriangle, ShieldX, CheckCircle, CalendarClock, RefreshCw, DollarSign
 } from "lucide-react";
+import MobileHeader from "../components/layout/MobileHeader";
 import { motion } from "framer-motion";
 import { differenceInDays, parseISO, format } from "date-fns";
 import StatusBadge from "../components/loans/StatusBadge";
@@ -162,13 +163,8 @@ export default function LoanDetail() {
   };
 
   return (
-    <div className="px-5 pt-14 pb-4">
-      <div className="flex items-center gap-3 mb-6">
-        <Button variant="ghost" size="icon" className="rounded-full" onClick={() => navigate(-1)}>
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <h1 className="text-lg font-bold">Loan Details</h1>
-      </div>
+    <div className="px-5 pb-4">
+      <MobileHeader title="Loan Details" />
 
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
         {/* Item Hero */}
