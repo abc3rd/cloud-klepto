@@ -8,6 +8,11 @@
     "subscription_json": {
       "type": "string",
       "description": "JSON-serialized PushSubscription object"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional description for this push subscription"
     }
   },
   "required": [
