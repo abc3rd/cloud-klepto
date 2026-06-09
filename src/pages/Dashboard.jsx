@@ -210,7 +210,7 @@ export default function Dashboard() {
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Recent</p>
             <div className="flex gap-4 overflow-x-auto pb-1 -mx-1 px-1">
               {recentContacts.map((c) => (
-                <Link key={c.email} to="/create" className="flex flex-col items-center gap-1.5 flex-shrink-0">
+                <Link key={c.email} to={`/peer/${encodeURIComponent(c.email)}`} className="flex flex-col items-center gap-1.5 flex-shrink-0">
                   <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
                     <span className="text-primary font-bold text-base">
                       {c.name?.charAt(0)?.toUpperCase()}

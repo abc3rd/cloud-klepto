@@ -26,6 +26,7 @@ const Profile     = lazy(() => import('./pages/Profile'));
 const Scan        = lazy(() => import('./pages/Scan'));
 const RequestItem = lazy(() => import('./pages/RequestItem'));
 const TrackItem   = lazy(() => import('./pages/TrackItem'));
+const PeerProfile = lazy(() => import('./pages/PeerProfile'));
 
 const PageSuspense = ({ children }) => (
   <Suspense fallback={
@@ -56,6 +57,7 @@ const AnimatedRoutes = () => {
             <Route path="/request" element={<PageTransition><PageSuspense><RequestItem /></PageSuspense></PageTransition>} />
             <Route path="/track" element={<PageTransition><PageSuspense><TrackItem /></PageSuspense></PageTransition>} />
             <Route path="/profile" element={<PageTransition><PageSuspense><Profile /></PageSuspense></PageTransition>} />
+            <Route path="/peer/:peerEmail" element={<PageTransition><PageSuspense><PeerProfile /></PageSuspense></PageTransition>} />
           </Route>
         </Route>
         <Route path="*" element={<PageNotFound />} />
