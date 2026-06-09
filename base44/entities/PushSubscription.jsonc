@@ -11,8 +11,7 @@
     },
     "description": {
       "type": "string",
-      "maxLength": 1000,
-      "description": "Optional description for this push subscription"
+      "maxLength": 1000
     }
   },
   "required": [
