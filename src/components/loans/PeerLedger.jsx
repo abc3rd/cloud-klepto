@@ -106,7 +106,7 @@ export default function PeerLedger({ lenderEmail, borrowerEmail, lenderName, bor
             </p>
           </div>
           {pendingConfirmations.length > 0 && (
-            <Badge className="bg-yellow-500 text-white border-0 text-[10px] ml-1">
+            <Badge className="bg-yellow-500 text-white border-0 text-xs ml-1">
               {pendingConfirmations.length} pending
             </Badge>
           )}
@@ -156,32 +156,32 @@ export default function PeerLedger({ lenderEmail, borrowerEmail, lenderName, bor
                               <span className="text-xs font-semibold">
                                 {EVENT_LABELS[entry.event_type] || entry.event_type}
                               </span>
-                              <span className="text-[10px] opacity-60">· {entry.item_name}</span>
+                              <span className="text-xs opacity-60">· {entry.item_name}</span>
                             </div>
                             {entry.event_detail && (
-                              <p className="text-[11px] opacity-70 mt-0.5 truncate">{entry.event_detail}</p>
+                              <p className="text-xs opacity-70 mt-0.5 truncate">{entry.event_detail}</p>
                             )}
                             <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                              <span className="text-[10px] opacity-60">
-                                {entry.event_date ? format(parseISO(entry.event_date), "MMM d, yyyy") : ""}
-                              </span>
+                              <span className="text-xs opacity-60">
+                                 {entry.event_date ? format(parseISO(entry.event_date), "MMM d, yyyy") : ""}
+                               </span>
                               {entry.requires_confirmation && (
                                 <div className="flex items-center gap-1">
                                   {/* Party A */}
-                                  <span className={`text-[10px] flex items-center gap-0.5 ${entry.confirmed_by_a ? "text-emerald-600" : "opacity-50"}`}>
+                                  <span className={`text-xs flex items-center gap-0.5 ${entry.confirmed_by_a ? "text-emerald-600" : "opacity-50"}`}>
                                     {entry.confirmed_by_a ? <CheckCircle2 className="w-2.5 h-2.5" /> : <Clock className="w-2.5 h-2.5" />}
                                     {entry.party_a_name?.split(" ")[0]}
                                   </span>
-                                  <span className="text-[10px] opacity-40">·</span>
+                                  <span className="text-xs opacity-40">·</span>
                                   {/* Party B */}
-                                  <span className={`text-[10px] flex items-center gap-0.5 ${entry.confirmed_by_b ? "text-emerald-600" : "opacity-50"}`}>
+                                  <span className={`text-xs flex items-center gap-0.5 ${entry.confirmed_by_b ? "text-emerald-600" : "opacity-50"}`}>
                                     {entry.confirmed_by_b ? <CheckCircle2 className="w-2.5 h-2.5" /> : <Clock className="w-2.5 h-2.5" />}
                                     {entry.party_b_name?.split(" ")[0]}
                                   </span>
                                 </div>
                               )}
                               {!entry.requires_confirmation && confirmed !== false && (
-                                <span className="text-[10px] text-emerald-600 flex items-center gap-0.5">
+                                <span className="text-xs text-emerald-600 flex items-center gap-0.5">
                                   <CheckCircle2 className="w-2.5 h-2.5" /> Synced
                                 </span>
                               )}
@@ -191,7 +191,7 @@ export default function PeerLedger({ lenderEmail, borrowerEmail, lenderName, bor
                           {needsMyConfirmation && (
                             <Button
                               size="sm"
-                              className="h-7 px-2.5 rounded-lg text-[11px] gap-1 flex-shrink-0 bg-current/20 border border-current/30 text-current hover:bg-current/30"
+                              className="min-h-[44px] min-w-[44px] px-3 rounded-xl text-xs gap-1 flex-shrink-0 bg-current/20 border border-current/30 text-current hover:bg-current/30"
                               style={{ background: "rgba(0,0,0,0.1)", color: "inherit" }}
                               onClick={() => handleConfirm(entry.id)}
                               disabled={confirming === entry.id}

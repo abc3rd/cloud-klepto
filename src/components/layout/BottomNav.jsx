@@ -16,9 +16,9 @@ export default function BottomNav() {
   const handleNavClick = (e, path) => {
     if (location.pathname === path) {
       e.preventDefault();
-      // already on this tab — scroll to top / reset
+      // Re-selecting the active tab: push root so history stack resets properly
+      navigate(path, { replace: false, state: { resetTab: true } });
       window.scrollTo({ top: 0, behavior: "smooth" });
-      navigate(path, { replace: true });
     }
   };
 
@@ -32,7 +32,7 @@ export default function BottomNav() {
               key={path}
               to={path}
               onClick={(e) => handleNavClick(e, path)}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl transition-all duration-200 ${
+              className={`flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] px-3 py-1 rounded-2xl transition-all duration-200 ${
                 primary
                   ? "relative"
                   : isActive
@@ -47,7 +47,7 @@ export default function BottomNav() {
               ) : (
                 <Icon className={`w-5 h-5 ${isActive ? "stroke-[2.5]" : "stroke-[1.5]"}`} />
               )}
-              <span className={`text-[10px] font-medium ${primary ? "text-primary font-semibold" : isActive ? "font-semibold" : ""}`}>
+              <span className={`text-xs font-medium ${primary ? "text-primary font-semibold" : isActive ? "font-semibold" : ""}`}>
                 {label}
               </span>
               {!primary && isActive && <div className="w-1 h-1 rounded-full bg-primary mt-0.5" />}

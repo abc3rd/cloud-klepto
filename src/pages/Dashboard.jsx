@@ -45,10 +45,26 @@ export default function Dashboard() {
         )
       );
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["loans"] });
+    onMutate: async (ids) => {
+      await queryClient.cancelQueries({ queryKey: ["loans"] });
+      const previous = queryClient.getQueryData(["loans"]);
+      queryClient.setQueryData(["loans"], (old = []) =>
+        old.map((l) =>
+          ids.includes(l.id)
+            ? { ...l, status: "returned", return_date: new Date().toISOString().split("T")[0] }
+            : l
+        )
+      );
       setSelected(new Set());
       setSelectMode(false);
+      return { previous };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(["loans"], context.previous);
+      setSelectMode(true);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["loans"] });
     },
   });
 
@@ -109,7 +125,7 @@ export default function Dashboard() {
               <Button size="icon" variant="ghost" className="rounded-full text-white hover:bg-white/10 relative">
                 <Bell className="w-5 h-5" />
                 {alerts.length > 0 && (
-                  <Badge className="absolute -top-1 -right-1 w-4 h-4 p-0 flex items-center justify-center bg-white text-primary text-[10px] font-bold rounded-full border-0">
+                  <Badge className="absolute -top-1 -right-1 w-4 h-4 p-0 flex items-center justify-center bg-white text-primary text-xs font-bold rounded-full border-0">
                     {alerts.length}
                   </Badge>
                 )}
@@ -200,16 +216,16 @@ export default function Dashboard() {
                       {c.name?.charAt(0)?.toUpperCase()}
                     </span>
                   </div>
-                  <span className="text-[11px] text-muted-foreground truncate max-w-[52px]">
-                    {c.name?.split(" ")[0]}
-                  </span>
-                </Link>
-              ))}
-              <Link to="/create" className="flex flex-col items-center gap-1.5 flex-shrink-0">
-                <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center border-2 border-border">
-                  <span className="text-muted-foreground font-bold text-lg">+</span>
-                </div>
-                <span className="text-[11px] text-muted-foreground">New</span>
+                  <span className="text-xs text-muted-foreground truncate max-w-[52px]">
+                     {c.name?.split(" ")[0]}
+                   </span>
+                  </Link>
+                  ))}
+                  <Link to="/create" className="flex flex-col items-center gap-1.5 flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center border-2 border-border">
+                   <span className="text-muted-foreground font-bold text-lg">+</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">New</span>
               </Link>
             </div>
           </div>
@@ -245,7 +261,7 @@ export default function Dashboard() {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Loans</p>
           <button
             onClick={() => { setSelectMode((v) => !v); setSelected(new Set()); }}
-            className="text-xs text-primary font-semibold"
+            className="text-xs text-primary font-semibold min-h-[44px] min-w-[44px] flex items-center justify-end"
           >
             {selectMode ? "Cancel" : "Select"}
           </button>

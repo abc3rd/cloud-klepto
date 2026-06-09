@@ -53,6 +53,15 @@ export default function LoanDetail() {
 
   const updateMutation = useMutation({
     mutationFn: ({ data }) => base44.entities.LoanItem.update(id, data),
+    onMutate: async ({ data }) => {
+      await queryClient.cancelQueries({ queryKey: ["loan", id] });
+      const previous = queryClient.getQueryData(["loan", id]);
+      queryClient.setQueryData(["loan", id], (old) => old ? { ...old, ...data } : old);
+      return { previous };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(["loan", id], context.previous);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["loan", id] });
       queryClient.invalidateQueries({ queryKey: ["loans"] });
