@@ -190,6 +190,10 @@ export default function Profile() {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
+        <div className="flex justify-center gap-6 pt-2 pb-2">
+          <Link to="/about" className="text-xs text-muted-foreground hover:text-primary transition-colors">About</Link>
+          <Link to="/contact" className="text-xs text-muted-foreground hover:text-primary transition-colors">Contact</Link>
+        </div>
         </motion.div>
       </div>
     </div>
