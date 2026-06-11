@@ -169,9 +169,6 @@ export default function LoanDetail() {
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
         {/* Item Hero */}
         <Card className="overflow-hidden border-border/50">
-          {loan.item_photo && (
-            <img src={loan.item_photo} alt={loan.item_name} className="w-full h-48 object-cover" />
-          )}
           <div className="p-5">
             <div className="flex items-start justify-between">
               <div>
@@ -257,25 +254,36 @@ export default function LoanDetail() {
           )}
         </Card>
 
-        {/* Return Photo */}
-        {loan.return_photo && (
-          <Card className="overflow-hidden border-border/50">
-            <div className="p-4 pb-2">
-              <div className="flex items-center gap-2">
-                <Camera className="w-4 h-4 text-primary" />
-                <p className="text-sm font-semibold">Return Confirmation</p>
-              </div>
+        {/* Photos & Verification */}
+        <Card className="overflow-hidden border-border/50">
+          <div className="p-4 pb-2 flex items-center gap-2">
+            <Camera className="w-4 h-4 text-primary" />
+            <p className="text-sm font-semibold">Photos & Verification</p>
+          </div>
+          {loan.item_photo ? (
+            <div>
+              <p className="text-xs text-muted-foreground px-4 pb-1">Item Photo</p>
+              <img src={loan.item_photo} alt={loan.item_name} className="w-full h-48 object-cover" />
             </div>
-            <img src={loan.return_photo} alt="Return confirmation" className="w-full h-48 object-cover" />
-            {loan.condition_at_return && (
-              <div className="p-4 pt-2">
-                <p className="text-xs text-muted-foreground">
-                  Returned in <span className="font-medium capitalize">{loan.condition_at_return.replace("_", " ")}</span> condition
-                </p>
-              </div>
-            )}
-          </Card>
-        )}
+          ) : (
+            <div className="px-4 pb-3">
+              <p className="text-xs text-muted-foreground italic">No item photo uploaded</p>
+            </div>
+          )}
+          {loan.return_photo && (
+            <div className="mt-2">
+              <p className="text-xs text-muted-foreground px-4 pb-1">Return Photo</p>
+              <img src={loan.return_photo} alt="Return confirmation" className="w-full h-48 object-cover" />
+              {loan.condition_at_return && (
+                <div className="p-4 pt-2">
+                  <p className="text-xs text-muted-foreground">
+                    Returned in <span className="font-medium capitalize">{loan.condition_at_return.replace("_", " ")}</span> condition
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </Card>
 
         {/* Return Form */}
         {showReturnForm && (
