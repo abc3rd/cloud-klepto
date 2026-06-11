@@ -10,6 +10,7 @@ import LoanCard from "../components/loans/LoanCard";
 import PeerTradeHistory from "../components/profile/PeerTradeHistory";
 import { Shield, ArrowUpRight, ArrowDownLeft, CheckCircle, AlertTriangle } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import BorrowerRatings from "../components/profile/BorrowerRatings";
 
 export default function PeerProfile() {
   // peerEmail is URL-encoded in the route param
@@ -94,6 +95,9 @@ export default function PeerProfile() {
             <TabsTrigger value="history" className="rounded-full text-xs flex-1 data-[state=active]:bg-card data-[state=active]:shadow-sm">
               Trade History
             </TabsTrigger>
+            <TabsTrigger value="ratings" className="rounded-full text-xs flex-1 data-[state=active]:bg-card data-[state=active]:shadow-sm">
+              Ratings
+            </TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -129,6 +133,20 @@ export default function PeerProfile() {
                 currentUserEmail={user.email}
                 peerEmail={decodedEmail}
                 peerName={peerName}
+              />
+            </motion.div>
+          )}
+
+          {tab === "ratings" && user && (
+            <motion.div
+              key="ratings"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+            >
+              <BorrowerRatings
+                currentUser={user}
+                returnedLoans={sharedLoans}
               />
             </motion.div>
           )}
