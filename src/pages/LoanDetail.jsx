@@ -359,6 +359,16 @@ export default function LoanDetail() {
 
             {isLender && (
               <Button
+                className="w-full h-14 rounded-2xl text-base font-semibold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 gap-2"
+                onClick={() => setShowReturnForm(true)}
+                disabled={updateMutation.isPending}
+              >
+                <RotateCcw className="w-4 h-4" />
+                Mark as Returned
+              </Button>
+            )}
+            {isLender && (
+              <Button
                 variant="outline"
                 className="w-full h-12 rounded-2xl font-semibold gap-2 border-primary/30 text-primary"
                 onClick={handleRequestBack}
