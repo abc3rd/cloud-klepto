@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, X, Sparkles, Loader2, FolderOpen } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -8,9 +8,6 @@ export default function SmartPhotoCapture({ onPhotoTaken, onNameSuggested, label
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [suggestion, setSuggestion] = useState(null);
-  const cameraRef = useRef(null);
-  const galleryRef = useRef(null);
-
   const processFile = async (file) => {
     if (!file) return;
     setPreview(URL.createObjectURL(file));
@@ -75,44 +72,33 @@ export default function SmartPhotoCapture({ onPhotoTaken, onNameSuggested, label
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={() => cameraRef.current?.click()}
-            className="h-28 border-2 border-dashed border-primary/30 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-muted-foreground hover:border-primary/60 hover:bg-accent/50 transition-all active:scale-[0.98]"
-          >
+          <label className="h-28 border-2 border-dashed border-primary/30 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-muted-foreground hover:border-primary/60 hover:bg-accent/50 transition-all active:scale-[0.98] cursor-pointer">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
               <Camera className="w-4 h-4 text-primary" />
             </div>
             <span className="text-xs font-medium">Camera</span>
-          </button>
-          <button
-            onClick={() => galleryRef.current?.click()}
-            className="h-28 border-2 border-dashed border-primary/30 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-muted-foreground hover:border-primary/60 hover:bg-accent/50 transition-all active:scale-[0.98]"
-          >
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => processFile(e.target.files?.[0])}
+            />
+          </label>
+          <label className="h-28 border-2 border-dashed border-primary/30 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-muted-foreground hover:border-primary/60 hover:bg-accent/50 transition-all active:scale-[0.98] cursor-pointer">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
               <FolderOpen className="w-4 h-4 text-primary" />
             </div>
             <span className="text-xs font-medium">Gallery / Cloud</span>
-          </button>
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => processFile(e.target.files?.[0])}
+            />
+          </label>
         </div>
       )}
-
-      {/* Camera input */}
-      <input
-        ref={cameraRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="hidden"
-        onChange={(e) => processFile(e.target.files?.[0])}
-      />
-      {/* Gallery / cloud (no capture attr = lets user pick from gallery, iCloud, Google Photos, etc.) */}
-      <input
-        ref={galleryRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => processFile(e.target.files?.[0])}
-      />
 
       {showAiNaming && !preview && (
         <p className="text-[10px] text-muted-foreground flex items-center gap-1">
