@@ -167,7 +167,7 @@ export default function Dashboard() {
               Lend
             </Button>
           </Link>
-          <Link to="/create" className="flex-1">
+          <Link to="/request" className="flex-1">
             <Button className="w-full h-12 rounded-2xl bg-white/15 text-white font-bold hover:bg-white/25 border border-white/20 gap-2 backdrop-blur-sm">
               <Inbox className="w-4 h-4" />
               Borrow
