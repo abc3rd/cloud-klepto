@@ -82,6 +82,7 @@ export default function SmartPhotoCapture({ onPhotoTaken, onNameSuggested, label
               accept="image/*"
               capture="environment"
               className="hidden"
+              data-testid="photo-capture-camera"
               onChange={(e) => processFile(e.target.files?.[0])}
             />
           </label>
@@ -94,6 +95,7 @@ export default function SmartPhotoCapture({ onPhotoTaken, onNameSuggested, label
               type="file"
               accept="image/*"
               className="hidden"
+              data-testid="photo-capture-gallery"
               onChange={(e) => processFile(e.target.files?.[0])}
             />
           </label>

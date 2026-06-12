@@ -97,10 +97,6 @@ export default function LoanDetail() {
   const isOverdue = daysUntilDue < 0 && loan.status === "active";
 
   const handleReturn = () => {
-    if (!returnPhoto) {
-      alert("A photo of the item is required to confirm return condition.");
-      return;
-    }
     updateMutation.mutate({
       data: {
         status: "return_pending",
@@ -295,8 +291,8 @@ export default function LoanDetail() {
               </h3>
               <SmartPhotoCapture onPhotoTaken={setReturnPhoto} />
               {!returnPhoto && (
-                <p className="text-xs text-destructive flex items-center gap-1">
-                  <Camera className="w-3 h-3" /> Photo required to submit return
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Camera className="w-3 h-3" /> Adding a photo is recommended but optional
                 </p>
               )}
               <div className="space-y-2">
