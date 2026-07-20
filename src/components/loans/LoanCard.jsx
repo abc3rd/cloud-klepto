@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
-import { ChevronRight, Package } from "lucide-react";
+import { AlertTriangle, ChevronRight, Package } from "lucide-react";
 import StatusBadge from "./StatusBadge";
+import { Badge } from "@/components/ui/badge";
 import { differenceInDays, parseISO, format } from "date-fns";
 
 export default function LoanCard({ loan, currentUserEmail }) {
@@ -15,7 +16,7 @@ export default function LoanCard({ loan, currentUserEmail }) {
   );
 
   const daysUntilDue = differenceInDays(parseISO(loan.due_date), new Date());
-  const isOverdue = daysUntilDue < 0 && loan.status === "active";
+  const isOverdue = daysUntilDue < 0 && ["active", "return_pending", "requested_back"].includes(loan.status);
 
   return (
     <Link to={`/loan/${loan.id}`}>
@@ -32,7 +33,15 @@ export default function LoanCard({ loan, currentUserEmail }) {
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-semibold text-sm truncate">{loan.item_name}</h3>
-              <StatusBadge status={isOverdue ? "overdue" : loan.status} />
+              <div className="flex items-center gap-1.5">
+                {isOverdue && (
+                  <Badge variant="outline" className="bg-red-500/15 text-red-600 border-red-500/30 gap-1 font-semibold text-xs px-2.5 py-1">
+                    <AlertTriangle className="w-3 h-3" />
+                    Overdue
+                  </Badge>
+                )}
+                <StatusBadge status={loan.status} />
+              </div>
             </div>
 
             <p className="text-xs text-muted-foreground mt-0.5">
