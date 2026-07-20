@@ -72,7 +72,7 @@ export default function RequestItem() {
   };
 
   return (
-    <div className="px-5 pt-14 pb-4">
+    <div className="px-5 safe-area-top pb-4">
       <div className="flex items-center gap-3 mb-6">
         <Button variant="ghost" size="icon" className="rounded-full" onClick={() => navigate(-1)}>
           <ArrowLeft className="w-5 h-5" />

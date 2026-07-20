@@ -114,6 +114,11 @@ select, label, .select-none {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Safe area top padding — for notches & status bars on Android */
+.safe-area-top {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem);
+}
+
 /* Minimum 44px tap targets */
 .tap-target {
   min-height: 44px;

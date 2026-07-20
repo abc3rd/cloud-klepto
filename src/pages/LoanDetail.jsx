@@ -72,7 +72,7 @@ export default function LoanDetail() {
 
   if (isLoading) {
     return (
-      <div className="px-5 pt-14 space-y-4">
+      <div className="px-5 safe-area-top space-y-4">
         <Skeleton className="h-8 w-32" />
         <Skeleton className="h-48 rounded-2xl" />
         <Skeleton className="h-32 rounded-2xl" />
@@ -82,7 +82,7 @@ export default function LoanDetail() {
 
   if (!loan) {
     return (
-      <div className="px-5 pt-14 text-center">
+      <div className="px-5 safe-area-top text-center">
         <p className="text-muted-foreground">Loan not found</p>
       </div>
     );

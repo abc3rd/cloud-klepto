@@ -27,7 +27,7 @@ export default function MobileHeader({ title }) {
   }, [navigate]);
 
   return (
-    <div className="flex items-center gap-3 pt-14 pb-4 px-5 select-none">
+    <div className="flex items-center gap-3 safe-area-top pb-4 px-5 select-none">
       <Button
         variant="ghost"
         size="icon"

@@ -5,9 +5,9 @@ import * as SelectPrimitive from "@radix-ui/react-select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { Drawer, DrawerContent } from "@/components/ui/drawer"
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
 
-const Select = SelectPrimitive.Root
+const SelectPrimitiveRoot = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
@@ -74,51 +74,96 @@ const SelectContent = React.forwardRef(({ className, children, position = "poppe
 SelectContent.displayName = SelectPrimitive.Content.displayName
 
 /**
- * On mobile, wraps the Select in a Drawer so the content appears as a bottom sheet.
- * On desktop, renders the standard Radix Select unchanged.
+ * Responsive Select: on desktop it renders the standard Radix Select; on
+ * mobile it routes the dropdown into a bottom-sheet Drawer so options are easy
+ * to tap. It keeps the Radix Root mounted (so <SelectValue/> still reflects the
+ * chosen value) but suppresses Radix's own popup and drives a vaul Drawer with
+ * the options extracted from the passed <SelectContent>.
  */
-const MobileAwareSelect = ({ children, open, onOpenChange, value, onValueChange, defaultValue, ...props }) => {
+const MobileAwareSelect = ({
+  children,
+  value,
+  onValueChange,
+  defaultValue,
+  open: openProp,
+  onOpenChange: onOpenChangeProp,
+  ...props
+}) => {
   const isMobile = useIsMobile()
   const [internalOpen, setInternalOpen] = React.useState(false)
 
-  const isOpen = open !== undefined ? open : internalOpen
-  const handleOpenChange = (val) => {
-    if (onOpenChange) onOpenChange(val)
-    setInternalOpen(val)
-  }
-
   if (!isMobile) {
     return (
-      <Select
-        open={open}
-        onOpenChange={onOpenChange}
+      <SelectPrimitiveRoot
+        open={openProp}
+        onOpenChange={onOpenChangeProp}
         value={value}
         onValueChange={onValueChange}
         defaultValue={defaultValue}
         {...props}
       >
         {children}
-      </Select>
+      </SelectPrimitiveRoot>
     )
   }
 
-  // On mobile: Drawer wraps the trigger (SelectTrigger) and the content (SelectContent)
-  // We use SelectPrimitive.Root for value management but route the open state through Drawer
+  const childArray = React.Children.toArray(children)
+  const triggerEl = childArray.find((c) => c?.type === SelectTrigger)
+  const contentEl = childArray.find((c) => c?.type === SelectContent)
+  const items = contentEl
+    ? React.Children.toArray(contentEl.props.children).filter((c) => c?.props?.value !== undefined)
+    : []
+
+  const isOpen = openProp !== undefined ? openProp : internalOpen
+  const setOpen = (v) => {
+    onOpenChangeProp?.(v)
+    setInternalOpen(v)
+  }
+
+  const handleSelect = (val) => {
+    onValueChange?.(val)
+    setOpen(false)
+  }
+
   return (
-    <SelectPrimitive.Root
+    <SelectPrimitiveRoot
       value={value}
-      onValueChange={(val) => {
-        if (onValueChange) onValueChange(val)
-        handleOpenChange(false)
-      }}
+      onValueChange={onValueChange}
       defaultValue={defaultValue}
-      open={false} // prevent Radix from opening its own popup
+      open={false}
+      onOpenChange={() => {}}
       {...props}
     >
-      <Drawer open={isOpen} onOpenChange={handleOpenChange}>
-        {children}
+      {triggerEl
+        ? React.cloneElement(triggerEl, {
+            onClick: (e) => {
+              triggerEl.props.onClick?.(e)
+              setOpen(true)
+            },
+          })
+        : null}
+      <Drawer open={isOpen} onOpenChange={setOpen}>
+        <DrawerContent className="max-h-[80vh]">
+          <DrawerTitle className="sr-only">Select an option</DrawerTitle>
+          <div className="overflow-y-auto p-2 max-h-[70vh]">
+            {items.map((item) => (
+              <button
+                key={item.props.value}
+                type="button"
+                onClick={() => handleSelect(item.props.value)}
+                className={cn(
+                  "flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-sm select-none transition-colors active:bg-accent min-h-[44px]",
+                  value === item.props.value && "bg-accent text-accent-foreground font-medium"
+                )}
+              >
+                <span>{item.props.children}</span>
+                {value === item.props.value && <Check className="w-4 h-4 text-primary" />}
+              </button>
+            ))}
+          </div>
+        </DrawerContent>
       </Drawer>
-    </SelectPrimitive.Root>
+    </SelectPrimitiveRoot>
   )
 }
 
@@ -130,45 +175,22 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 ))
 SelectLabel.displayName = SelectPrimitive.Label.displayName
 
-const SelectItem = React.forwardRef(({ className, children, ...props }, ref) => {
-  const isMobile = useIsMobile()
-
-  if (isMobile) {
-    // Render as a plain button row inside the Drawer sheet
-    const { value, disabled, onSelect, ...rest } = props
-    return (
-      <button
-        type="button"
-        disabled={disabled}
-        data-value={value}
-        className={cn(
-          "flex w-full items-center gap-3 rounded-lg px-4 py-3.5 text-sm select-none transition-colors active:bg-accent disabled:opacity-50",
-          className
-        )}
-        {...rest}
-      >
-        {children}
-      </button>
-    )
-  }
-
-  return (
-    <SelectPrimitive.Item
-      ref={ref}
-      className={cn(
-        "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-        className
-      )}
-      {...props}>
-      <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
-        <SelectPrimitive.ItemIndicator>
-          <Check className="h-4 w-4" />
-        </SelectPrimitive.ItemIndicator>
-      </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-    </SelectPrimitive.Item>
-  )
-})
+const SelectItem = React.forwardRef(({ className, children, ...props }, ref) => (
+  <SelectPrimitive.Item
+    ref={ref}
+    className={cn(
+      "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      className
+    )}
+    {...props}>
+    <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
+      <SelectPrimitive.ItemIndicator>
+        <Check className="h-4 w-4" />
+      </SelectPrimitive.ItemIndicator>
+    </span>
+    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+  </SelectPrimitive.Item>
+))
 SelectItem.displayName = SelectPrimitive.Item.displayName
 
 const SelectSeparator = React.forwardRef(({ className, ...props }, ref) => (
@@ -178,6 +200,10 @@ const SelectSeparator = React.forwardRef(({ className, ...props }, ref) => (
     {...props} />
 ))
 SelectSeparator.displayName = SelectPrimitive.Separator.displayName
+
+// Export `Select` as the responsive MobileAwareSelect so every dropdown in the
+// app automatically uses the bottom-sheet Drawer on mobile.
+const Select = MobileAwareSelect
 
 export {
   Select,

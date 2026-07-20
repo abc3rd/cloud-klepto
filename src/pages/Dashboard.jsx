@@ -110,7 +110,7 @@ export default function Dashboard() {
     <PullToRefresh onRefresh={handleRefresh}>
     <div className="pb-4">
       {/* Hero Card — Cash App style */}
-      <div className="relative bg-gradient-to-br from-primary via-primary to-[#b800b8] px-5 pt-14 pb-8 overflow-hidden">
+      <div className="relative bg-gradient-to-br from-primary via-primary to-[#b800b8] px-5 safe-area-top pb-8 overflow-hidden">
         {/* bg decoration */}
         <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-white/5 -translate-y-1/3 translate-x-1/3" />
         <div className="absolute bottom-0 left-0 w-40 h-40 rounded-full bg-black/10 translate-y-1/2 -translate-x-1/4" />

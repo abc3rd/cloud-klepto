@@ -49,7 +49,7 @@ export default function Profile() {
   return (
     <div className="pb-4">
       {/* Header gradient like Cash App */}
-      <div className="bg-gradient-to-br from-primary to-[#b800b8] px-5 pt-14 pb-10 text-white">
+      <div className="bg-gradient-to-br from-primary to-[#b800b8] px-5 safe-area-top pb-10 text-white">
         <div className="flex flex-col items-center gap-3">
           <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border-2 border-white/30">
             <span className="text-3xl font-black">{user?.full_name?.charAt(0) || "?"}</span>

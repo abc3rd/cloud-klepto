@@ -48,7 +48,7 @@ export default function Activity() {
 
   return (
     <PullToRefresh onRefresh={handleRefresh}>
-    <div className="px-5 pt-14 pb-4">
+    <div className="px-5 safe-area-top pb-4">
       <h1 className="text-lg font-bold mb-5">Activity</h1>
 
       {/* Search */}
