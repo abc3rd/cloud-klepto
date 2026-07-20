@@ -178,8 +178,8 @@ export default function Profile() {
                   className="rounded-xl bg-destructive hover:bg-destructive/90"
                   onClick={async () => {
                     await base44.integrations.Core.SendEmail({
-                      to: user?.email,
-                      subject: "Account Deletion Request",
+                      to: "admin@cloudklepto.app",
+                      subject: `Account Deletion Request from ${user?.email}`,
                       body: `A deletion request was submitted for account: ${user?.email}. Please contact support to complete the deletion.`,
                     });
                     base44.auth.logout();

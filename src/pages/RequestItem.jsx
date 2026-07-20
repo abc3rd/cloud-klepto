@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -9,12 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Send, Inbox, Clock, CheckCircle, X, Plus } from "lucide-react";
+import { Send, Inbox, Clock, CheckCircle, X, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, parseISO } from "date-fns";
+import MobileHeader from "../components/layout/MobileHeader";
 
 export default function RequestItem() {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
   const [tab, setTab] = useState("request");
@@ -72,16 +71,8 @@ export default function RequestItem() {
   };
 
   return (
-    <div className="px-5 safe-area-top pb-4">
-      <div className="flex items-center gap-3 mb-6">
-        <Button variant="ghost" size="icon" className="rounded-full" onClick={() => navigate(-1)}>
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <h1 className="text-lg font-bold">Request to Borrow</h1>
-        {incoming.length > 0 && (
-          <Badge className="ml-auto bg-primary text-white rounded-full">{incoming.length}</Badge>
-        )}
-      </div>
+    <div className="px-5 pb-4">
+      <MobileHeader title="Request to Borrow" />
 
       <Tabs value={tab} onValueChange={setTab} className="mb-5">
         <TabsList className="w-full bg-muted/60 rounded-full p-1 h-auto">

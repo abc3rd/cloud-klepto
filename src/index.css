@@ -92,6 +92,13 @@ html {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Contain overscroll on app scroll containers (main + PullToRefresh) to stop
+   Chrome/Android webview page bounce and browser-level reload actions */
+main,
+.overflow-y-auto {
+  overscroll-behavior-y: contain;
+}
+
 /* Prevent browser bounce on iOS */
 body {
   overscroll-behavior-y: none;
