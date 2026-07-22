@@ -24,6 +24,7 @@ import PaymentPanel from "../components/loans/PaymentPanel";
 import PeerLedger from "../components/loans/PeerLedger";
 import { recordLedgerEvent } from "../hooks/useLedger";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useHandleMap, displayParty } from "@/hooks/useHandleMap";
 
 export default function LoanDetail() {
   const { id } = useParams();
@@ -52,6 +53,10 @@ export default function LoanDetail() {
     queryKey: ["loans"],
     queryFn: () => base44.entities.LoanItem.list("-created_date", 200),
   });
+
+  const { data: handleMap = {} } = useHandleMap(
+    loan ? [loan.lender_email, loan.borrower_email] : []
+  );
 
   const updateMutation = useMutation({
     mutationFn: ({ data }) => base44.entities.LoanItem.update(id, data),
@@ -88,6 +93,9 @@ export default function LoanDetail() {
       </div>
     );
   }
+
+  const lenderDisplay = displayParty(handleMap[loan.lender_email]?.kleptokontact, loan.lender_name, loan.lender_email);
+  const borrowerDisplay = displayParty(handleMap[loan.borrower_email]?.kleptokontact, loan.borrower_name, loan.borrower_email);
 
   const isLender = loan.lender_email === user?.email;
   const daysLoaned = differenceInDays(
@@ -194,7 +202,7 @@ export default function LoanDetail() {
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Lender</p>
-              <p className="text-sm font-semibold">{loan.lender_name}</p>
+              <p className="text-sm font-semibold">{lenderDisplay}</p>
             </div>
           </div>
 
@@ -204,7 +212,7 @@ export default function LoanDetail() {
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Borrower</p>
-              <p className="text-sm font-semibold">{loan.borrower_name}</p>
+              <p className="text-sm font-semibold">{borrowerDisplay}</p>
             </div>
           </div>
 

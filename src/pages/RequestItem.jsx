@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import MobileHeader from "../components/layout/MobileHeader";
 import QuickRequestForm from "../components/requests/QuickRequestForm";
+import HandleLookup from "../components/requests/HandleLookup";
 
 export default function RequestItem() {
   const queryClient = useQueryClient();
@@ -124,6 +125,8 @@ export default function RequestItem() {
                 💡 Request to borrow a specific item from someone. They'll get notified and can approve or decline.
               </p>
             </div>
+
+            <HandleLookup onResolved={(u) => { updateField("lender_name", u.name); updateField("lender_email", u.email); }} />
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">

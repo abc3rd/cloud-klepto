@@ -16,6 +16,7 @@ import {
   AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
 import UserQRCode from "../components/profile/UserQRCode";
+import KleptoKontactEditor from "../components/profile/KleptoKontactEditor";
 import BorrowerRatings from "../components/profile/BorrowerRatings";
 import { motion } from "framer-motion";
 
@@ -65,6 +66,7 @@ export default function Profile() {
             <Shield className="w-3 h-3" />
             <span className="text-xs font-semibold">{trustScore}% Trust Score</span>
           </div>
+          <KleptoKontactEditor user={user} onUpdated={setUser} />
         </div>
       </div>
 

@@ -1,12 +1,13 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { UserPlus, Mail, Lock, Loader2 } from "lucide-react";
+import { UserPlus, Mail, Lock, Loader2, AtSign } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
+import { normalizeHandle, isValidFormat, isReserved } from "@/lib/kleptokontact";
 import GoogleIcon from "@/components/GoogleIcon";
 import { toast } from "@/components/ui/use-toast";
 
@@ -18,6 +19,38 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
   const [otpCode, setOtpCode] = useState("");
+  const [kleptokontact, setKleptokontact] = useState("");
+  const [handleStatus, setHandleStatus] = useState({ state: "idle" });
+
+  useEffect(() => {
+    const handle = normalizeHandle(kleptokontact);
+    if (!handle) { setHandleStatus({ state: "idle" }); return; }
+    if (!isValidFormat(handle)) { setHandleStatus({ state: "invalid" }); return; }
+    if (isReserved(handle)) { setHandleStatus({ state: "reserved" }); return; }
+    setHandleStatus({ state: "checking" });
+    const t = setTimeout(async () => {
+      try {
+        const res = await base44.functions.invoke("checkKleptokontact", { handle });
+        const r = res?.data || {};
+        setHandleStatus({ state: r.available ? "available" : r.reason || "taken" });
+      } catch (e) {
+        setHandleStatus({ state: "error" });
+      }
+    }, 450);
+    return () => clearTimeout(t);
+  }, [kleptokontact]);
+
+  const handleStatusText = () => {
+    switch (handleStatus.state) {
+      case "available": return { text: "✓ available", cls: "text-emerald-600" };
+      case "taken": return { text: "✗ already taken", cls: "text-destructive" };
+      case "reserved": return { text: "✗ reserved word", cls: "text-destructive" };
+      case "invalid": return { text: "✗ only letters, numbers, underscores (3–20)", cls: "text-destructive" };
+      case "checking": return { text: "checking…", cls: "text-muted-foreground" };
+      case "error": return { text: "could not check", cls: "text-destructive" };
+      default: return null;
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -44,6 +77,15 @@ export default function Register() {
       const result = await base44.auth.verifyOtp({ email, otpCode });
       if (result?.access_token) {
         base44.auth.setToken(result.access_token);
+      }
+      const handle = normalizeHandle(kleptokontact);
+      if (handle && isValidFormat(handle) && !isReserved(handle)) {
+        try {
+          const res = await base44.functions.invoke("checkKleptokontact", { handle });
+          if (res?.data?.available) {
+            await base44.auth.updateMe({ kleptokontact: handle });
+          }
+        } catch (_) { /* non-blocking; user can set it later in Profile */ }
       }
       window.location.href = "/";
     } catch (err) {
@@ -217,6 +259,24 @@ export default function Register() {
               required
             />
           </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="kleptokontact">Choose your KleptoKontact</Label>
+          <div className="relative">
+            <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="kleptokontact"
+              type="text"
+              placeholder="yourhandle"
+              value={kleptokontact}
+              onChange={(e) => setKleptokontact(e.target.value)}
+              className="pl-10 h-12"
+            />
+          </div>
+          {handleStatusText() && (
+            <p className={`text-xs ${handleStatusText().cls}`}>{handleStatusText().text}</p>
+          )}
+          <p className="text-[11px] text-muted-foreground">Your public @handle — share it instead of your email. Letters, numbers &amp; underscores, 3–20 chars.</p>
         </div>
         <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
           {loading ? (

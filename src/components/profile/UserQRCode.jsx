@@ -6,7 +6,7 @@ import { Download } from "lucide-react";
 // Simple QR code generator using a public API (no library needed)
 export default function UserQRCode({ user }) {
   const qrData = encodeURIComponent(
-    JSON.stringify({ id: user?.id, name: user?.full_name, email: user?.email })
+    JSON.stringify({ id: user?.id, name: user?.full_name, email: user?.email, kleptokontact: user?.kleptokontact })
   );
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=31509c&bgcolor=ffffff&data=${qrData}`;
 
@@ -33,7 +33,9 @@ export default function UserQRCode({ user }) {
         </div>
         <div className="text-center">
           <p className="text-sm font-semibold">{user?.full_name}</p>
-          <p className="text-xs text-muted-foreground">{user?.email}</p>
+          <p className="text-xs text-muted-foreground">
+            {user?.kleptokontact ? `@${user.kleptokontact}` : user?.email}
+          </p>
           <p className="text-xs text-muted-foreground mt-1">
             Scan to instantly create a loan agreement
           </p>

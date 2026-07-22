@@ -4,10 +4,14 @@ import { AlertTriangle, ChevronRight, Package } from "lucide-react";
 import StatusBadge from "./StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import { differenceInDays, parseISO, format } from "date-fns";
+import { useHandle, displayParty } from "@/hooks/useHandleMap";
 
 export default function LoanCard({ loan, currentUserEmail }) {
   const isLender = loan.lender_email === currentUserEmail;
-  const otherParty = isLender ? loan.borrower_name : loan.lender_name;
+  const otherEmail = isLender ? loan.borrower_email : loan.lender_email;
+  const otherName = isLender ? loan.borrower_name : loan.lender_name;
+  const { handle: otherHandle } = useHandle(otherEmail);
+  const otherParty = displayParty(otherHandle, otherName, otherEmail);
   const roleLabel = isLender ? "Lent to" : "Borrowed from";
 
   const daysLoaned = differenceInDays(

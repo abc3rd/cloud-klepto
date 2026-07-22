@@ -7,6 +7,12 @@
         "admin",
         "user"
       ]
+    },
+    "kleptokontact": {
+      "type": "string",
+      "description": "Public @handle (stored lowercase, WITHOUT the @ prefix). Unique across users, case-insensitive. Enforced server-side: 3-20 chars, letters/numbers/underscores only, not a reserved word.",
+      "pattern": "^[a-z0-9_]{3,20}$",
+      "maxLength": 20
     }
   },
   "required": [

@@ -11,6 +11,7 @@ import PeerTradeHistory from "../components/profile/PeerTradeHistory";
 import { Shield, ArrowUpRight, ArrowDownLeft, CheckCircle, AlertTriangle } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import BorrowerRatings from "../components/profile/BorrowerRatings";
+import { useHandle } from "@/hooks/useHandleMap";
 
 export default function PeerProfile() {
   // peerEmail is URL-encoded in the route param
@@ -42,6 +43,9 @@ export default function PeerProfile() {
         : sharedLoans[0].borrower_name)
     : decodedEmail;
 
+  const { handle: peerHandle } = useHandle(decodedEmail);
+  const peerHandleDisplay = peerHandle ? `@${peerHandle}` : decodedEmail;
+
   const stats = {
     lent: sharedLoans.filter((l) => l.lender_email === user?.email).length,
     borrowed: sharedLoans.filter((l) => l.borrower_email === user?.email).length,
@@ -60,7 +64,7 @@ export default function PeerProfile() {
           </div>
           <div className="text-center">
             <h2 className="text-xl font-bold">{peerName}</h2>
-            <p className="text-white/70 text-sm mt-0.5">{decodedEmail}</p>
+            <p className="text-white/70 text-sm mt-0.5">{peerHandleDisplay}</p>
           </div>
           <div className="flex items-center gap-1.5 mt-1 bg-white/15 rounded-full px-3 py-1">
             <Shield className="w-3 h-3" />

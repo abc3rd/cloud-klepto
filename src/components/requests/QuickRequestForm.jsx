@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Send, X, QrCode } from "lucide-react";
 import { format, addDays } from "date-fns";
 import QRScanner from "./QRScanner";
+import HandleLookup from "./HandleLookup";
 
 const ITEM_PRESETS = ["Hammer", "Drill", "Ladder", "Camera", "Extension Cord", "Bike", "Lawn Mower"];
 const DURATIONS = [
@@ -75,14 +76,20 @@ export default function QuickRequestForm({ user, lender, pending, onSubmit, onLe
             </Button>
           </div>
         ) : (
-          <button type="button" onClick={() => setScanning(true)}
-            className="w-full p-6 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 flex flex-col items-center gap-2 active:scale-[0.98] transition tap-target">
-            <div className="w-12 h-12 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center">
-              <QrCode className="w-6 h-6" />
+          <div className="space-y-3">
+            <button type="button" onClick={() => setScanning(true)}
+              className="w-full p-6 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 flex flex-col items-center gap-2 active:scale-[0.98] transition tap-target">
+              <div className="w-12 h-12 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center">
+                <QrCode className="w-6 h-6" />
+              </div>
+              <p className="text-sm font-semibold text-primary">Scan Lender's QR Code</p>
+              <p className="text-xs text-muted-foreground text-center">Point your camera at their Cloud Klepto QR for an instant request.</p>
+            </button>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex-1 h-px bg-border" />or<div className="flex-1 h-px bg-border" />
             </div>
-            <p className="text-sm font-semibold text-primary">Scan Lender's QR Code</p>
-            <p className="text-xs text-muted-foreground text-center">Point your camera at their Cloud Klepto QR for an instant request.</p>
-          </button>
+            <HandleLookup onResolved={onLenderScanned} />
+          </div>
         )
       ) : (
         <form onSubmit={submit} className="space-y-5">
