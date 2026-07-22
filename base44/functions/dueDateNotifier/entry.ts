@@ -31,16 +31,15 @@ Deno.serve(async (req) => {
       const daysLeft = Math.ceil((new Date(loan.due_date) - today) / (1000 * 60 * 60 * 24));
 
       try {
-        if (daysLeft <= 3 && daysLeft >= 0) {
-          const urgency = daysLeft === 0 ? 'TODAY' : `in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`;
-
+        // Friendly reminder: fire exactly 2 days before the due date.
+        if (daysLeft === 2) {
           await base44.asServiceRole.integrations.Core.SendEmail({
             to: loan.borrower_email,
-            subject: `⏰ Return Reminder: "${loan.item_name}" due ${urgency}`,
-            body: `Hi ${loan.borrower_name},\n\nThis is a friendly reminder that you borrowed "${loan.item_name}" from ${loan.lender_name} and it is due back ${urgency} (${loan.due_date}).\n\nPlease coordinate the return through the Cloud Klepto app.\n\nThanks,\nCloud Klepto`,
+            subject: `⏰ Friendly Reminder: "${loan.item_name}" is due in 2 days`,
+            body: `Hi ${loan.borrower_name},\n\nThis is a friendly reminder that you borrowed "${loan.item_name}" from ${loan.lender_name} and it's due back in 2 days (${loan.due_date}).\n\nPlease plan to return it on time through the Cloud Klepto app.\n\nThanks,\nCloud Klepto`,
           });
 
-          await sendPush(base44, loan.borrower_email, `⏰ Return Reminder`, `"${loan.item_name}" is due back ${urgency}`, '/');
+          await sendPush(base44, loan.borrower_email, `⏰ Return Reminder`, `"${loan.item_name}" is due back in 2 days`, `/loan/${loan.id}`);
           notified++;
         }
 
