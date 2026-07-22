@@ -1,0 +1,46 @@
+{
+  "name": "SheetExportConfig",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user who owns this Google Sheets export config"
+    },
+    "spreadsheet_id": {
+      "type": "string",
+      "description": "Google Sheets spreadsheet ID used for this user's exports"
+    },
+    "spreadsheet_url": {
+      "type": "string",
+      "description": "Full URL to the Google Sheets spreadsheet"
+    },
+    "active_sheet": {
+      "type": "string",
+      "default": "Active Loans",
+      "description": "Sheet tab name holding active loans"
+    },
+    "history_sheet": {
+      "type": "string",
+      "default": "Loan History",
+      "description": "Sheet tab name holding completed loan entries"
+    }
+  },
+  "required": [
+    "user_email",
+    "spreadsheet_id"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "data.user_email": "{{user.email}}"
+    },
+    "update": {
+      "data.user_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.user_email": "{{user.email}}"
+    }
+  }
+}

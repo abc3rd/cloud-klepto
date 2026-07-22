@@ -19,6 +19,7 @@ import UserQRCode from "../components/profile/UserQRCode";
 import KleptoKontactEditor from "../components/profile/KleptoKontactEditor";
 import BorrowerRatings from "../components/profile/BorrowerRatings";
 import ContactsSync from "../components/profile/ContactsSync";
+import SheetExport from "../components/profile/SheetExport";
 import { motion } from "framer-motion";
 
 export default function Profile() {
@@ -109,6 +110,9 @@ export default function Profile() {
 
           {/* Contacts — Cash App style device sync + match to Klepto users */}
           <ContactsSync user={user} />
+
+          {/* Google Sheets export (admin records) */}
+          {user?.role === "admin" && <SheetExport user={user} />}
 
           {/* Borrower Ratings */}
           <BorrowerRatings
