@@ -7,8 +7,8 @@ const contactMethods = [
   {
     icon: Mail,
     label: "Email Us",
-    value: "hello@cloudklepto.app",
-    href: "mailto:hello@cloudklepto.app",
+    value: "ucp@syncloudconnect.com",
+    href: "mailto:ucp@syncloudconnect.com",
   },
   {
     icon: Twitter,
@@ -59,7 +59,7 @@ export default function Contact() {
             <p className="text-sm font-semibold">Response Time</p>
           </div>
           <p className="text-sm text-muted-foreground">
-            We typically respond within 24–48 hours on business days. For urgent issues, email is the fastest way to reach us.
+            We typically respond within 24–48 hours on business days. For urgent issues or support needs, email is the fastest way to reach us.
           </p>
         </Card>
       </motion.div>

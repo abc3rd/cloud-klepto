@@ -6,7 +6,7 @@ async function sendPush(base44, userEmail, title, message, url) {
   if (subs.length === 0) return;
   const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY');
   const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY');
-  const VAPID_EMAIL = Deno.env.get('VAPID_EMAIL') || 'mailto:admin@cloudklepto.app';
+  const VAPID_EMAIL = Deno.env.get('VAPID_EMAIL') || 'mailto:ucp@syncloudconnect.com';
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) return;
   webpush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC, VAPID_PRIVATE);
   const payload = JSON.stringify({ title, body: message, url: url || '/', tag: 'reminder' });

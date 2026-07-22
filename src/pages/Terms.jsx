@@ -45,7 +45,7 @@ export default function Terms() {
           <ul className="space-y-1.5">
             <li className={LI}>You are responsible for keeping your account credentials secure and for all activity under your account.</li>
             <li className={LI}>You agree to provide accurate information and to keep it current.</li>
-            <li className={LI}>You may delete your account at any time from the Profile screen or by contacting admin@cloudklepto.app.</li>
+            <li className={LI}>You may delete your account at any time from the Profile screen or by contacting ucp@syncloudconnect.com.</li>
           </ul>
         </div>
 
@@ -170,7 +170,7 @@ export default function Terms() {
         <div className={SECTION}>
           <h2 className={H2}>15. Contact</h2>
           <p className={P}>
-            Questions about these Terms can be sent to admin@cloudklepto.app.
+            Questions about these Terms can be sent to ucp@syncloudconnect.com.
           </p>
         </div>
       </motion.div>

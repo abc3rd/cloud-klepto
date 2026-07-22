@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
 
   const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY');
   const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY');
-  const VAPID_EMAIL = Deno.env.get('VAPID_EMAIL') || 'mailto:admin@cloudklepto.app';
+  const VAPID_EMAIL = Deno.env.get('VAPID_EMAIL') || 'mailto:ucp@syncloudconnect.com';
 
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
     return Response.json({ error: 'VAPID keys not configured' }, { status: 500 });

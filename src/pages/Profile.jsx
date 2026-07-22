@@ -169,7 +169,7 @@ export default function Profile() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete your account?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently delete your account and all associated data. This action cannot be undone.
+                This will permanently delete your account and all associated data. This action cannot be undone. Your request is sent to our support team at ucp@syncloudconnect.com.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -178,7 +178,7 @@ export default function Profile() {
                   className="rounded-xl bg-destructive hover:bg-destructive/90"
                   onClick={async () => {
                     await base44.integrations.Core.SendEmail({
-                      to: "admin@cloudklepto.app",
+                      to: "ucp@syncloudconnect.com",
                       subject: `Account Deletion Request from ${user?.email}`,
                       body: `A deletion request was submitted for account: ${user?.email}. Please contact support to complete the deletion.`,
                     });

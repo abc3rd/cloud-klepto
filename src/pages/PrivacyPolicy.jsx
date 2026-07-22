@@ -148,7 +148,7 @@ export default function PrivacyPolicy() {
             <li className={LI}>Opt out of marketing or promotional communications.</li>
           </ul>
           <p className={P}>
-            To exercise any of these rights, contact us at admin@cloudklepto.app. Account deletion can also
+            To exercise any of these rights, contact us at ucp@syncloudconnect.com. Account deletion can also
             be initiated from the Profile screen in the app.
           </p>
         </div>
@@ -200,7 +200,7 @@ export default function PrivacyPolicy() {
           </p>
           <ul className="space-y-1.5">
             <li className={LI}><span className="font-medium text-foreground">In the app:</span> Profile → Delete Account, which submits a deletion request to our team.</li>
-            <li className={LI}><span className="font-medium text-foreground">By email:</span> admin@cloudklepto.app (our designated data-deletion request contact).</li>
+            <li className={LI}><span className="font-medium text-foreground">By email:</span> ucp@syncloudconnect.com (our designated data-deletion request contact).</li>
           </ul>
           <p className={P}>
             Upon a verified request, we delete your account and associated data within 30 days, except where
@@ -230,7 +230,7 @@ export default function PrivacyPolicy() {
         <div className={SECTION}>
           <h2 className={H2}>18. Contact Us</h2>
           <p className={P}>
-            Questions about this Privacy Policy or your data can be sent to admin@cloudklepto.app.
+            Questions about this Privacy Policy or your data can be sent to ucp@syncloudconnect.com.
           </p>
         </div>
       </motion.div>
