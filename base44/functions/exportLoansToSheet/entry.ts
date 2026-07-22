@@ -152,15 +152,23 @@ async function handleExport(base44, user) {
   };
 }
 
+const AUTOMATION_SECRET = "ck_auto_7f3a9e1b2d4c";
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     const body = await req.json().catch(() => ({}));
 
-    // Entity automation payload: { event, data, old_data, changed_fields }
+    // Entity automation payload: { event, data, old_data, changed_fields, args }
+    // Only the platform automation may use this branch: it injects function_args
+    // (body.args) with the pre-shared secret. Ignore any client-supplied `data`
+    // and fetch the loan authoritatively by id to prevent arbitrary row injection.
     if (body && body.event) {
-      let loan = body.data;
-      if (!loan && body.event.entity_id) {
+      if (body.args?.secret !== AUTOMATION_SECRET) {
+        return Response.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      let loan = null;
+      if (body.event.entity_id) {
         loan = await base44.asServiceRole.entities.LoanItem.get(body.event.entity_id);
       }
       const result = await handleAppend(base44, loan);

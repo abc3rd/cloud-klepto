@@ -17,6 +17,13 @@ Deno.serve(async (req) => {
     return Response.json({ error: 'Missing required fields' }, { status: 400 });
   }
 
+  // Caller must be a party to this loan — prevents forged ledger entries for
+  // arbitrary pairs of other users.
+  const me = String(user.email).toLowerCase();
+  if (me !== String(lender_email).toLowerCase() && me !== String(borrower_email).toLowerCase()) {
+    return Response.json({ error: 'Forbidden: not a party to this loan' }, { status: 403 });
+  }
+
   const [party_a_email, party_b_email] = pairKey(lender_email, borrower_email);
   const party_a_name = party_a_email === lender_email ? lender_name : borrower_name;
   const party_b_name = party_b_email === lender_email ? lender_name : borrower_name;

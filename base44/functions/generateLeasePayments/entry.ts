@@ -26,8 +26,15 @@ function addInterval(dateStr, frequency) {
   return d.toISOString().split('T')[0];
 }
 
+const AUTOMATION_SECRET = "ck_auto_7f3a9e1b2d4c";
+
 Deno.serve(async (req) => {
   try {
+    const body = await req.json().catch(() => ({}));
+    if (body.args?.secret !== AUTOMATION_SECRET) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const base44 = createClientFromRequest(req);
 
     const today = new Date().toISOString().split('T')[0];
