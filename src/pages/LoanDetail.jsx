@@ -15,6 +15,7 @@ import MobileHeader from "../components/layout/MobileHeader";
 import { motion } from "framer-motion";
 import { differenceInDays, parseISO, format } from "date-fns";
 import StatusBadge from "../components/loans/StatusBadge";
+import { Badge } from "@/components/ui/badge";
 import SmartPhotoCapture from "../components/loans/SmartPhotoCapture";
 import ItemHistoryLog from "../components/loans/ItemHistoryLog";
 import ExtensionRequest from "../components/loans/ExtensionRequest";
@@ -173,7 +174,14 @@ export default function LoanDetail() {
                   <p className="text-sm text-muted-foreground mt-1">{loan.item_description}</p>
                 )}
               </div>
-              <StatusBadge status={isOverdue ? "overdue" : loan.status} />
+              <div className="flex items-center gap-2">
+                {loan.is_lease && (
+                  <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 font-semibold text-xs px-2.5 py-1">
+                    Lease
+                  </Badge>
+                )}
+                <StatusBadge status={isOverdue ? "overdue" : loan.status} />
+              </div>
             </div>
           </div>
         </Card>

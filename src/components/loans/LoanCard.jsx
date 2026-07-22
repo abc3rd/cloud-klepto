@@ -40,6 +40,11 @@ export default function LoanCard({ loan, currentUserEmail }) {
                     Overdue
                   </Badge>
                 )}
+                {loan.is_lease && (
+                  <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 font-semibold text-xs px-2.5 py-1">
+                    Lease
+                  </Badge>
+                )}
                 <StatusBadge status={loan.status} />
               </div>
             </div>

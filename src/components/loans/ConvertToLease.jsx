@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RefreshCw, DollarSign, CheckCircle } from "lucide-react";
 import { format, addMonths, addWeeks } from "date-fns";
+import { recordLedgerEvent } from "@/hooks/useLedger";
 
 export default function ConvertToLease({ loan, onClose }) {
   const queryClient = useQueryClient();
@@ -54,9 +55,19 @@ export default function ConvertToLease({ loan, onClose }) {
       due_date: nextDue,
     });
 
-    // Tag the loan as lease (store in notes or a lease flag via notes)
+    // Mark the loan as a recurring lease
     await updateLoan.mutateAsync({
-      notes: (loan.notes ? loan.notes + "\n" : "") + `[LEASE] $${parseFloat(amount).toFixed(2)}/${frequency === "lease_monthly" ? "mo" : "wk"} via ${method}`,
+      is_lease: true,
+      lease_frequency: frequency,
+      lease_amount: parseFloat(amount),
+    });
+
+    // Record the ledger event so it appears in the bilateral trade ledger
+    await recordLedgerEvent({
+      loan: { ...loan, is_lease: true, lease_frequency: frequency, lease_amount: parseFloat(amount) },
+      event_type: "converted_to_lease",
+      event_detail: `Converted to lease: $${parseFloat(amount).toFixed(2)}/${frequency === "lease_monthly" ? "mo" : "wk"} via ${method}`,
+      requires_confirmation: true,
     });
 
     onClose();

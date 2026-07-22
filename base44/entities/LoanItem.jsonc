@@ -77,6 +77,23 @@
       "type": "number",
       "description": "Optional late fee amount in USD if item is overdue"
     },
+    "is_lease": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this loan has been converted to a recurring lease"
+    },
+    "lease_frequency": {
+      "type": "string",
+      "enum": [
+        "lease_weekly",
+        "lease_monthly"
+      ],
+      "description": "Recurring lease payment frequency"
+    },
+    "lease_amount": {
+      "type": "number",
+      "description": "Recurring lease payment amount in USD"
+    },
     "condition_at_loan": {
       "type": "string",
       "enum": [

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { format } from "date-fns";
 
 export default function CreateLoan() {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
 
@@ -23,13 +24,14 @@ export default function CreateLoan() {
     base44.auth.me().then(setUser);
   }, []);
 
+  const scanned = location.state || {};
   const [form, setForm] = useState({
     item_name: "",
     item_description: "",
     item_photo: "",
     tag: "other",
-    borrower_name: "",
-    borrower_email: "",
+    borrower_name: scanned.borrower_name || "",
+    borrower_email: scanned.borrower_email || "",
     due_date: "",
     condition_at_loan: "good",
     notes: "",

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogIn, Mail, Lock, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
+import GoogleIcon from "@/components/GoogleIcon";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -42,6 +43,10 @@ export default function Login() {
       }
     >
       <div className="space-y-3 mb-6">
+        <Button variant="outline" className="w-full h-12 text-sm font-medium gap-2" onClick={() => base44.auth.loginWithProvider("google", "/")}>
+          <GoogleIcon className="w-5 h-5" />
+          Continue with Google
+        </Button>
         <Button variant="outline" className="w-full h-12 text-sm font-medium" onClick={() => base44.auth.loginWithProvider("microsoft", "/")}>
           <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" className="w-4 h-4 mr-2" alt="Microsoft" />
           Continue with Microsoft
