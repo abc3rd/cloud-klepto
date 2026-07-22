@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Send, Inbox, Clock, CheckCircle, X, Plus } from "lucide-react";
+import { Send, Inbox, Clock, CheckCircle, X, Plus, QrCode } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import MobileHeader from "../components/layout/MobileHeader";
+import QuickRequestForm from "../components/requests/QuickRequestForm";
 
 export default function RequestItem() {
   const queryClient = useQueryClient();
@@ -23,8 +24,12 @@ export default function RequestItem() {
     requested_from_date: "", requested_to_date: "",
     message: "",
   });
+  const [requestMode, setRequestMode] = useState("scan");
+  const [lender, setLender] = useState(null);
 
   useEffect(() => { base44.auth.me().then(setUser); }, []);
+
+  const handleLenderScanned = useCallback((data) => setLender(data), []);
 
   const { data: allRequests = [] } = useQuery({
     queryKey: ["requests"],
@@ -43,6 +48,7 @@ export default function RequestItem() {
       queryClient.invalidateQueries({ queryKey: ["requests"] });
       setTab("outgoing");
       setForm({ lender_name: "", lender_email: "", item_name: "", item_description: "", requested_from_date: "", requested_to_date: "", message: "" });
+      setLender(null);
     },
   });
 
@@ -90,8 +96,29 @@ export default function RequestItem() {
 
       <AnimatePresence mode="wait">
         {tab === "request" && (
-          <motion.form key="form" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            onSubmit={handleSubmit} className="space-y-5">
+          <motion.div key="form" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-5">
+            <div className="grid grid-cols-2 gap-1 bg-muted/60 rounded-full p-1">
+              <button type="button" onClick={() => setRequestMode("scan")}
+                className={`rounded-full text-xs font-semibold py-2.5 flex items-center justify-center gap-1.5 transition tap-target ${requestMode === "scan" ? "bg-card shadow-sm text-primary" : "text-muted-foreground"}`}>
+                <QrCode className="w-3.5 h-3.5" />Quick Scan
+              </button>
+              <button type="button" onClick={() => setRequestMode("manual")}
+                className={`rounded-full text-xs font-semibold py-2.5 flex items-center justify-center gap-1.5 transition tap-target ${requestMode === "manual" ? "bg-card shadow-sm text-primary" : "text-muted-foreground"}`}>
+                <Plus className="w-3.5 h-3.5" />Manual
+              </button>
+            </div>
+
+            {requestMode === "scan" ? (
+              <QuickRequestForm
+                user={user}
+                lender={lender}
+                pending={createMutation.isPending}
+                onSubmit={(data) => createMutation.mutate(data)}
+                onLenderScanned={handleLenderScanned}
+                onClearLender={() => setLender(null)}
+              />
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
             <div className="p-4 rounded-2xl bg-primary/5 border border-primary/15">
               <p className="text-xs text-primary font-medium">
                 💡 Request to borrow a specific item from someone. They'll get notified and can approve or decline.
@@ -142,7 +169,9 @@ export default function RequestItem() {
                 ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 : <><Send className="w-4 h-4" />Send Request</>}
             </Button>
-          </motion.form>
+              </form>
+            )}
+          </motion.div>
         )}
 
         {tab === "incoming" && (
