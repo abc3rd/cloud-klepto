@@ -74,5 +74,47 @@
     "item_name",
     "event_type",
     "initiated_by_email"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "data.party_a_email": "{{user.email}}"
+        },
+        {
+          "data.party_b_email": "{{user.email}}"
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.party_a_email": "{{user.email}}"
+        },
+        {
+          "data.party_b_email": "{{user.email}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.party_a_email": "{{user.email}}"
+        },
+        {
+          "data.party_b_email": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.party_a_email": "{{user.email}}"
+        },
+        {
+          "data.party_b_email": "{{user.email}}"
+        }
+      ]
+    }
+  }
 }

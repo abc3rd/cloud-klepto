@@ -114,5 +114,47 @@
     "borrower_name",
     "loan_date",
     "due_date"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "data.lender_email": "{{user.email}}"
+        },
+        {
+          "data.borrower_email": "{{user.email}}"
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.lender_email": "{{user.email}}"
+        },
+        {
+          "data.borrower_email": "{{user.email}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.lender_email": "{{user.email}}"
+        },
+        {
+          "data.borrower_email": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.lender_email": "{{user.email}}"
+        },
+        {
+          "data.borrower_email": "{{user.email}}"
+        }
+      ]
+    }
+  }
 }

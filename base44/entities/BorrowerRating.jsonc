@@ -57,5 +57,17 @@
     "lender_email",
     "borrower_email",
     "stars"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "data.lender_email": "{{user.email}}"
+    },
+    "read": null,
+    "update": {
+      "data.lender_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.lender_email": "{{user.email}}"
+    }
+  }
 }
