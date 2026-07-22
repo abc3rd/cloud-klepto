@@ -62,7 +62,16 @@
     "create": {
       "data.lender_email": "{{user.email}}"
     },
-    "read": null,
+    "read": {
+      "$or": [
+        {
+          "data.lender_email": "{{user.email}}"
+        },
+        {
+          "data.borrower_email": "{{user.email}}"
+        }
+      ]
+    },
     "update": {
       "data.lender_email": "{{user.email}}"
     },
