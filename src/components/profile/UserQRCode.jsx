@@ -8,7 +8,7 @@ export default function UserQRCode({ user }) {
   const qrData = encodeURIComponent(
     JSON.stringify({ id: user?.id, name: user?.full_name, email: user?.email })
   );
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=c3c3c3&bgcolor=ffffff&data=${qrData}`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=31509c&bgcolor=ffffff&data=${qrData}`;
 
   const handleDownload = () => {
     const link = document.createElement("a");
