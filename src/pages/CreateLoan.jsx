@@ -13,7 +13,6 @@ import { motion } from "framer-motion";
 import SmartPhotoCapture from "../components/loans/SmartPhotoCapture";
 import HandleLookup from "../components/requests/HandleLookup";
 import { recordLedgerEvent } from "../hooks/useLedger";
-import { format } from "date-fns";
 
 export default function CreateLoan() {
   const navigate = useNavigate();
@@ -47,7 +46,7 @@ export default function CreateLoan() {
   ];
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.LoanItem.create(data),
+    mutationFn: (data) => base44.functions.invoke("createLoanEntry", data).then((r) => r.data.loan),
     onSuccess: (newLoan) => {
       queryClient.invalidateQueries({ queryKey: ["loans"] });
       // Record ledger entry — borrower must acknowledge the loan
@@ -76,10 +75,6 @@ export default function CreateLoan() {
     createMutation.mutate({
       ...form,
       late_fee: form.late_fee ? parseFloat(form.late_fee) : undefined,
-      lender_email: user?.email,
-      lender_name: user?.full_name || "Me",
-      loan_date: format(new Date(), "yyyy-MM-dd"),
-      status: "active",
     });
   };
 

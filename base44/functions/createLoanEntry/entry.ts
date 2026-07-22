@@ -1,0 +1,50 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+
+// Server-side loan creation: the lender's identity is taken from the
+// authenticated session, never from the client payload, so a caller cannot
+// forge lender_name/lender_email on a loan record.
+Deno.serve(async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user || !user.email) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await req.json().catch(() => ({}));
+
+    const item_name = body.item_name;
+    const borrower_email = body.borrower_email;
+    const borrower_name = body.borrower_name;
+    const due_date = body.due_date;
+    if (!item_name || !borrower_email || !borrower_name || !due_date) {
+      return Response.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    // Authoritative lender identity — any client-supplied lender_* is ignored.
+    const lender_email = user.email;
+    const lender_name = user.full_name || 'Me';
+    const today = new Date().toISOString().split('T')[0];
+
+    const loan = await base44.asServiceRole.entities.LoanItem.create({
+      item_name,
+      item_description: body.item_description || '',
+      item_photo: body.item_photo || '',
+      tag: body.tag || 'other',
+      lender_email,
+      lender_name,
+      borrower_email,
+      borrower_name,
+      status: 'active',
+      loan_date: today,
+      due_date,
+      condition_at_loan: body.condition_at_loan || 'good',
+      notes: body.notes || '',
+      late_fee: body.late_fee != null && body.late_fee !== '' ? Number(body.late_fee) : undefined,
+    });
+
+    return Response.json({ loan });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
