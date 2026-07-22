@@ -56,6 +56,10 @@ export default function CreateLoan() {
         event_detail: `Loaned due ${newLoan.due_date}${newLoan.notes ? ` · ${newLoan.notes}` : ""}`,
         requires_confirmation: true,
       });
+      // Notify the borrower (email + push) — non-blocking; never fail loan creation on it.
+      base44.functions.invoke("notifyLoanCreated", { loan_id: newLoan.id }).catch((e) => {
+        console.warn("notifyLoanCreated failed", e);
+      });
       navigate("/");
     },
   });
