@@ -29,6 +29,8 @@ const TrackItem   = lazy(() => import('./pages/TrackItem'));
 const PeerProfile = lazy(() => import('./pages/PeerProfile'));
 const About       = lazy(() => import('./pages/About'));
 const Contact     = lazy(() => import('./pages/Contact'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const Terms       = lazy(() => import('./pages/Terms'));
 
 const PageSuspense = ({ children }) => (
   <Suspense fallback={
@@ -49,6 +51,8 @@ const AnimatedRoutes = () => {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/privacy" element={<PageTransition><PageSuspense><PrivacyPolicy /></PageSuspense></PageTransition>} />
+        <Route path="/terms" element={<PageTransition><PageSuspense><Terms /></PageSuspense></PageTransition>} />
         <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
           <Route element={<AppLayout />}>
             <Route path="/" element={<PageTransition><PageSuspense><Dashboard /></PageSuspense></PageTransition>} />

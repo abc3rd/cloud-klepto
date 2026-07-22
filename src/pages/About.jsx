@@ -2,6 +2,7 @@ import MobileHeader from "../components/layout/MobileHeader";
 import { motion } from "framer-motion";
 import { Package, Shield, Users, Zap } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Link } from "react-router-dom";
 
 export default function About() {
   return (
@@ -49,6 +50,11 @@ export default function About() {
               <p className="text-xs text-muted-foreground">{desc}</p>
             </Card>
           ))}
+        </div>
+
+        <div className="flex justify-center gap-6 pt-2 pb-2 border-t border-border/40 mt-2">
+          <Link to="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
+          <Link to="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors">Terms &amp; Conditions</Link>
         </div>
       </motion.div>
     </div>
