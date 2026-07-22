@@ -85,11 +85,10 @@ export default function AppLayout() {
   }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="min-h-screen bg-background max-w-lg mx-auto relative flex flex-col">
+    <div className="h-[100dvh] bg-background max-w-lg mx-auto relative flex flex-col overflow-hidden">
       <main
         ref={mainRef}
-        className="flex-1 overflow-y-auto pb-24"
-        style={{ height: "100dvh" }}
+        className="flex-1 overflow-y-auto pb-24 overscroll-contain"
       >
         <Outlet />
       </main>

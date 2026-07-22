@@ -82,6 +82,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
   body {
     @apply bg-background text-foreground font-inter;
   }
@@ -97,11 +102,13 @@ html {
 main,
 .overflow-y-auto {
   overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Prevent browser bounce on iOS */
 body {
   overscroll-behavior-y: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Native-feel: no text selection on interactive elements */
