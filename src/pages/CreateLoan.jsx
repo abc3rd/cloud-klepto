@@ -11,6 +11,7 @@ import { Send } from "lucide-react";
 import MobileHeader from "../components/layout/MobileHeader";
 import { motion } from "framer-motion";
 import SmartPhotoCapture from "../components/loans/SmartPhotoCapture";
+import HandleLookup from "../components/requests/HandleLookup";
 import { recordLedgerEvent } from "../hooks/useLedger";
 import { format } from "date-fns";
 
@@ -143,6 +144,17 @@ export default function CreateLoan() {
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Borrower's @handle (optional)</Label>
+          <HandleLookup
+            onResolved={(u) => {
+              updateField("borrower_name", u.name);
+              updateField("borrower_email", u.email);
+            }}
+          />
+          <p className="text-xs text-muted-foreground">Look up a Cloud Klepto user by their @KleptoKontact to autofill the borrower below.</p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">

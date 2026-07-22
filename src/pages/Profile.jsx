@@ -18,6 +18,7 @@ import {
 import UserQRCode from "../components/profile/UserQRCode";
 import KleptoKontactEditor from "../components/profile/KleptoKontactEditor";
 import BorrowerRatings from "../components/profile/BorrowerRatings";
+import ContactsSync from "../components/profile/ContactsSync";
 import { motion } from "framer-motion";
 
 export default function Profile() {
@@ -105,6 +106,9 @@ export default function Profile() {
           </div>
 
           <UserQRCode user={user} />
+
+          {/* Contacts — Cash App style device sync + match to Klepto users */}
+          <ContactsSync user={user} />
 
           {/* Borrower Ratings */}
           <BorrowerRatings

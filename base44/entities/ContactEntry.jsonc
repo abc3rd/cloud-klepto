@@ -1,0 +1,56 @@
+{
+  "name": "ContactEntry",
+  "type": "object",
+  "properties": {
+    "owner_email": {
+      "type": "string",
+      "description": "Email of the Cloud Klepto user who saved this contact"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name of the contact (from device or manual entry)"
+    },
+    "email": {
+      "type": "string",
+      "description": "Contact email \u2014 used to match against registered Cloud Klepto users"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "kleptokontact": {
+      "type": "string",
+      "description": "Resolved @handle if this contact is a registered Cloud Klepto user"
+    },
+    "on_klepto": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this contact email matches a registered Cloud Klepto user"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "device",
+        "manual"
+      ],
+      "default": "manual"
+    }
+  },
+  "required": [
+    "owner_email",
+    "email"
+  ],
+  "rls": {
+    "create": {
+      "data.owner_email": "{{user.email}}"
+    },
+    "read": {
+      "data.owner_email": "{{user.email}}"
+    },
+    "update": {
+      "data.owner_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.owner_email": "{{user.email}}"
+    }
+  }
+}
