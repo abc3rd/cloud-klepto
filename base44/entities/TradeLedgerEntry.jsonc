@@ -106,15 +106,6 @@
         }
       ]
     },
-    "delete": {
-      "$or": [
-        {
-          "data.party_a_email": "{{user.email}}"
-        },
-        {
-          "data.party_b_email": "{{user.email}}"
-        }
-      ]
-    }
+    "delete": false
   }
 }
