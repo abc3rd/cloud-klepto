@@ -110,22 +110,22 @@ export default function Dashboard() {
     <PullToRefresh onRefresh={handleRefresh}>
     <div className="pb-4">
       {/* Hero Card — Cash App style */}
-      <div className="relative bg-gradient-to-br from-primary via-primary to-[#b800b8] px-5 safe-area-top pb-8 overflow-hidden">
+      <div className="relative bg-primary px-5 safe-area-top pb-8 overflow-hidden">
         {/* bg decoration */}
-        <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-white/5 -translate-y-1/3 translate-x-1/3" />
-        <div className="absolute bottom-0 left-0 w-40 h-40 rounded-full bg-black/10 translate-y-1/2 -translate-x-1/4" />
+        <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-foreground/5 -translate-y-1/3 translate-x-1/3" />
+        <div className="absolute bottom-0 left-0 w-40 h-40 rounded-full bg-foreground/10 translate-y-1/2 -translate-x-1/4" />
 
         <div className="relative flex items-start justify-between mb-8">
           <div className="flex items-center gap-2.5">
-            <Cloud className="w-6 h-6 text-white/80" />
-            <span className="text-white font-bold text-lg tracking-tight">Cloud Klepto</span>
+            <Cloud className="w-6 h-6 text-foreground/80" />
+            <span className="text-foreground font-bold text-lg tracking-tight">Cloud Klepto</span>
           </div>
           <div className="relative">
             <Link to="/">
-              <Button size="icon" variant="ghost" className="rounded-full text-white hover:bg-white/10 relative">
+              <Button size="icon" variant="ghost" className="rounded-full text-foreground hover:bg-foreground/10 relative">
                 <Bell className="w-5 h-5" />
                 {alerts.length > 0 && (
-                  <Badge className="absolute -top-1 -right-1 w-4 h-4 p-0 flex items-center justify-center bg-white text-primary text-xs font-bold rounded-full border-0">
+                  <Badge className="absolute -top-1 -right-1 w-4 h-4 p-0 flex items-center justify-center bg-foreground text-background text-xs font-bold rounded-full border-0">
                     {alerts.length}
                   </Badge>
                 )}
@@ -136,24 +136,24 @@ export default function Dashboard() {
 
         {/* Balance-style display */}
         <div className="relative mb-8">
-          <p className="text-white/60 text-sm mb-1">Items Out</p>
+          <p className="text-foreground/60 text-sm mb-1">Items Out</p>
           <div className="flex items-end gap-3">
-            <span className="text-white text-5xl font-black">{activeLoans.length}</span>
-            <span className="text-white/70 text-lg mb-1.5">active loans</span>
+            <span className="text-foreground text-5xl font-black">{activeLoans.length}</span>
+            <span className="text-foreground/70 text-lg mb-1.5">active loans</span>
           </div>
           <div className="flex gap-5 mt-3">
             <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-white/60" />
-              <span className="text-white/70 text-xs">{lentOut.length} lent out</span>
+              <div className="w-2 h-2 rounded-full bg-foreground/60" />
+              <span className="text-foreground/70 text-xs">{lentOut.length} lent out</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-white/40" />
-              <span className="text-white/70 text-xs">{borrowed.length} borrowed</span>
+              <div className="w-2 h-2 rounded-full bg-foreground/40" />
+              <span className="text-foreground/70 text-xs">{borrowed.length} borrowed</span>
             </div>
             {alerts.length > 0 && (
               <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-yellow-300" />
-                <span className="text-yellow-200 text-xs font-medium">{alerts.length} need action</span>
+                <div className="w-2 h-2 rounded-full bg-yellow-400" />
+                <span className="text-yellow-600 text-xs font-medium">{alerts.length} need action</span>
               </div>
             )}
           </div>
@@ -162,19 +162,19 @@ export default function Dashboard() {
         {/* Action buttons — Cash App style */}
         <div className="relative flex gap-3">
           <Link to="/create" className="flex-1">
-            <Button className="w-full h-12 rounded-2xl bg-white text-primary font-bold hover:bg-white/90 gap-2 shadow-lg">
+            <Button className="w-full h-12 rounded-2xl bg-foreground text-background font-bold hover:bg-foreground/90 gap-2 shadow-lg">
               <Send className="w-4 h-4" />
               Lend
             </Button>
           </Link>
           <Link to="/request" className="flex-1">
-            <Button className="w-full h-12 rounded-2xl bg-white/15 text-white font-bold hover:bg-white/25 border border-white/20 gap-2 backdrop-blur-sm">
+            <Button className="w-full h-12 rounded-2xl bg-foreground/10 text-foreground font-bold hover:bg-foreground/20 border border-foreground/20 gap-2 backdrop-blur-sm">
               <Inbox className="w-4 h-4" />
               Borrow
             </Button>
           </Link>
           <Link to="/scan">
-            <Button size="icon" className="h-12 w-12 rounded-2xl bg-white/15 text-white hover:bg-white/25 border border-white/20 backdrop-blur-sm">
+            <Button size="icon" className="h-12 w-12 rounded-2xl bg-foreground/10 text-foreground hover:bg-foreground/20 border border-foreground/20 backdrop-blur-sm">
               <ScanLine className="w-5 h-5" />
             </Button>
           </Link>
@@ -211,8 +211,8 @@ export default function Dashboard() {
             <div className="flex gap-4 overflow-x-auto pb-1 -mx-1 px-1">
               {recentContacts.map((c) => (
                 <Link key={c.email} to={`/peer/${encodeURIComponent(c.email)}`} className="flex flex-col items-center gap-1.5 flex-shrink-0">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
-                    <span className="text-primary font-bold text-base">
+                  <div className="w-12 h-12 rounded-full bg-foreground/10 flex items-center justify-center border-2 border-foreground/15">
+                    <span className="text-foreground font-bold text-base">
                       {c.name?.charAt(0)?.toUpperCase()}
                     </span>
                   </div>
@@ -261,7 +261,7 @@ export default function Dashboard() {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Loans</p>
           <button
             onClick={() => { setSelectMode((v) => !v); setSelected(new Set()); }}
-            className="text-xs text-primary font-semibold min-h-[44px] min-w-[44px] flex items-center justify-end"
+            className="text-xs text-foreground font-semibold min-h-[44px] min-w-[44px] flex items-center justify-end"
           >
             {selectMode ? "Cancel" : "Select"}
           </button>
@@ -306,9 +306,9 @@ export default function Dashboard() {
                   >
                     {selectMode && (
                       <div className={`absolute left-3 top-1/2 -translate-y-1/2 z-10 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                        isSelected ? "bg-primary border-primary" : "bg-background border-muted-foreground"
+                        isSelected ? "bg-foreground border-foreground" : "bg-background border-muted-foreground"
                       }`}>
-                        {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
+                        {isSelected && <div className="w-2 h-2 rounded-full bg-background" />}
                       </div>
                     )}
                     <div className={selectMode ? "pl-10 pointer-events-none" : ""}>

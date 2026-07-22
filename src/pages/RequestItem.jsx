@@ -166,7 +166,7 @@ export default function RequestItem() {
             <Button type="submit" disabled={createMutation.isPending}
               className="w-full h-14 rounded-2xl text-base font-semibold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 gap-2">
               {createMutation.isPending
-                ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ? <div className="w-5 h-5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
                 : <><Send className="w-4 h-4" />Send Request</>}
             </Button>
               </form>

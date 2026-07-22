@@ -77,7 +77,7 @@ export default function QuickRequestForm({ user, lender, pending, onSubmit, onLe
         ) : (
           <button type="button" onClick={() => setScanning(true)}
             className="w-full p-6 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 flex flex-col items-center gap-2 active:scale-[0.98] transition tap-target">
-            <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center">
               <QrCode className="w-6 h-6" />
             </div>
             <p className="text-sm font-semibold text-primary">Scan Lender's QR Code</p>
@@ -148,7 +148,7 @@ export default function QuickRequestForm({ user, lender, pending, onSubmit, onLe
           <Button type="submit" disabled={pending || !ready}
             className="w-full h-14 rounded-2xl text-base font-semibold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 gap-2">
             {pending
-              ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ? <div className="w-5 h-5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
               : <><Send className="w-4 h-4" />Send Request</>}
           </Button>
         </form>
