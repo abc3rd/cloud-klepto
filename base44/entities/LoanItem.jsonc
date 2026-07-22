@@ -14,6 +14,17 @@
       "type": "string",
       "description": "Photo URL of the item"
     },
+    "tag": {
+      "type": "string",
+      "enum": [
+        "electronics",
+        "tools",
+        "clothing",
+        "other"
+      ],
+      "default": "other",
+      "description": "Category tag for the loaned item"
+    },
     "lender_email": {
       "type": "string",
       "description": "Email of the lender"

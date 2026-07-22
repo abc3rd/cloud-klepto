@@ -27,6 +27,7 @@ export default function CreateLoan() {
     item_name: "",
     item_description: "",
     item_photo: "",
+    tag: "other",
     borrower_name: "",
     borrower_email: "",
     due_date: "",
@@ -34,6 +35,13 @@ export default function CreateLoan() {
     notes: "",
     late_fee: "",
   });
+
+  const TAG_OPTIONS = [
+    { value: "electronics", label: "Electronics", icon: "🔌" },
+    { value: "tools", label: "Tools", icon: "🔧" },
+    { value: "clothing", label: "Clothing", icon: "👕" },
+    { value: "other", label: "Other", icon: "📦" },
+  ];
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.LoanItem.create(data),
@@ -102,6 +110,27 @@ export default function CreateLoan() {
             onChange={(e) => updateField("item_description", e.target.value)}
             className="rounded-xl bg-muted/50 border-0 text-sm min-h-[80px]"
           />
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Category</Label>
+          <div className="grid grid-cols-4 gap-2">
+            {TAG_OPTIONS.map((t) => (
+              <button
+                type="button"
+                key={t.value}
+                onClick={() => updateField("tag", t.value)}
+                className={`p-3 rounded-xl border text-center transition-all ${
+                  form.tag === t.value
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-muted/30 text-muted-foreground"
+                }`}
+              >
+                <div className="text-lg mb-1">{t.icon}</div>
+                <p className="text-[10px] font-medium">{t.label}</p>
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4">

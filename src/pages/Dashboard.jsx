@@ -22,9 +22,18 @@ import PendingLedgerAlerts from "../components/dashboard/PendingLedgerAlerts";
 export default function Dashboard() {
   const [user, setUser] = useState(null);
   const [tab, setTab] = useState("activity");
+  const [tagFilter, setTagFilter] = useState("all");
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState(new Set());
   const queryClient = useQueryClient();
+
+  const TAG_FILTERS = [
+    { value: "all", label: "All" },
+    { value: "electronics", label: "🔌 Electronics" },
+    { value: "tools", label: "🔧 Tools" },
+    { value: "clothing", label: "👕 Clothing" },
+    { value: "other", label: "📦 Other" },
+  ];
 
   useEffect(() => {
     base44.auth.me().then(setUser);
@@ -90,11 +99,14 @@ export default function Dashboard() {
   const borrowed = myLoans.filter((l) => l.borrower_email === user?.email && l.status === "active");
   const alerts = myLoans.filter((l) => ["overdue", "requested_back"].includes(l.status));
 
-  const filteredLoans = tab === "activity"
+  const byTag = (l) => tagFilter === "all" || (l.tag || "other") === tagFilter;
+
+  const filteredLoans = (tab === "activity"
     ? myLoans.slice(0, 20)
     : tab === "lent"
     ? myLoans.filter((l) => l.lender_email === user?.email)
-    : myLoans.filter((l) => l.borrower_email === user?.email);
+    : myLoans.filter((l) => l.borrower_email === user?.email)
+  ).filter(byTag);
 
   // Recent contacts from loans
   const recentContacts = [...new Map(
@@ -265,6 +277,23 @@ export default function Dashboard() {
           >
             {selectMode ? "Cancel" : "Select"}
           </button>
+        </div>
+
+        {/* Tag Filter */}
+        <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 mb-3">
+          {TAG_FILTERS.map((t) => (
+            <button
+              key={t.value}
+              onClick={() => setTagFilter(t.value)}
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all min-h-[40px] ${
+                tagFilter === t.value
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted/60 text-muted-foreground"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
         {/* Activity Tabs */}
