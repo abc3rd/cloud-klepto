@@ -12,6 +12,16 @@ import { MapPin, Wifi, Bluetooth, ExternalLink, Package } from "lucide-react";
 import MobileHeader from "../components/layout/MobileHeader";
 import { motion } from "framer-motion";
 
+// Allow only http(s) URLs or relative paths to prevent javascript:/data: URI XSS.
+const isSafeUrl = (url) => {
+  try {
+    const parsed = new URL(url);
+    return ["http:", "https:"].includes(parsed.protocol);
+  } catch {
+    return typeof url === "string" && url.startsWith("/");
+  }
+};
+
 const TRACKER_TYPES = [
   { value: "tile", label: "Tile", icon: "🔵", deeplink: "tile://" },
   { value: "airtag", label: "Apple AirTag", icon: "🏷️", deeplink: "https://www.icloud.com/find" },
@@ -99,7 +109,7 @@ export default function TrackItem() {
                           </p>
                         )}
                       </div>
-                      {loan.tracker_url && (
+                      {loan.tracker_url && isSafeUrl(loan.tracker_url) && (
                         <a href={loan.tracker_url} target="_blank" rel="noopener noreferrer">
                           <Button size="icon" variant="outline" className="rounded-xl h-9 w-9">
                             <ExternalLink className="w-3.5 h-3.5" />
