@@ -45,8 +45,16 @@ export default function RequestItem() {
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.ItemRequest.create(data),
-    onSuccess: () => {
+    onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ["requests"] });
+      // If the lender isn't a registered user yet, invite them so they can
+      // create an account, see the request, and receive notifications. Non-blocking.
+      if (created?.lender_email) {
+        base44.functions.invoke("inviteUnregisteredUser", {
+          email: created.lender_email,
+          role: "user",
+        }).catch((e) => console.warn("lender invite failed", e));
+      }
       setTab("outgoing");
       setForm({ lender_name: "", lender_email: "", item_name: "", item_description: "", requested_from_date: "", requested_to_date: "", message: "" });
       setLender(null);

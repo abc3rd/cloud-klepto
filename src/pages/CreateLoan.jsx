@@ -60,6 +60,12 @@ export default function CreateLoan() {
       base44.functions.invoke("notifyLoanCreated", { loan_id: newLoan.id }).catch((e) => {
         console.warn("notifyLoanCreated failed", e);
       });
+      // If the borrower isn't a registered user yet, send them an email invitation so they
+      // can create an account, accept the loan, and start receiving notifications. Non-blocking.
+      base44.functions.invoke("inviteUnregisteredUser", {
+        email: newLoan.borrower_email,
+        role: "user",
+      }).catch((e) => console.warn("borrower invite failed", e));
       navigate("/");
     },
   });
