@@ -1,48 +1,70 @@
 import { useEffect, useRef, useState } from "react";
 import { ScanLine } from "lucide-react";
+import jsQR from "jsqr";
 
-// Native browser QR scanner (BarcodeDetector API). No external library required.
-// Falls back gracefully on browsers without BarcodeDetector (e.g. iOS Safari).
+// Two-path QR scanner:
+//  - Native BarcodeDetector when available (Android Chrome, desktop) — fast, low CPU.
+//  - jsqr canvas-decode fallback for browsers without BarcodeDetector (iOS Safari + all iOS browsers).
 export default function QRScanner({ onScan }) {
   const videoRef = useRef(null);
   const [error, setError] = useState(null);
   const [active, setActive] = useState(false);
 
   useEffect(() => {
-    let stream, raf, detector;
-    const supported = typeof window !== "undefined" && "BarcodeDetector" in window;
+    let stream, raf, detector, canvas, ctx;
+    const hasNative = typeof window !== "undefined" && "BarcodeDetector" in window;
 
     const stop = () => {
       if (raf) cancelAnimationFrame(raf);
+      raf = null;
       if (stream) stream.getTracks().forEach((t) => t.stop());
     };
 
-    if (!supported) {
-      setError("QR scanning isn't supported on this browser. Use Manual entry instead.");
-      return stop;
-    }
-
     (async () => {
       try {
-        detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+        if (hasNative) {
+          detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+        }
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         const video = videoRef.current;
         if (!video) return stop();
         video.srcObject = stream;
         await video.play();
         setActive(true);
-        const tick = async () => {
-          try {
-            const codes = await detector.detect(video);
-            if (codes && codes.length > 0) {
-              stop();
-              onScan(codes[0].rawValue);
-              return;
+
+        if (hasNative) {
+          const tick = async () => {
+            try {
+              const codes = await detector.detect(video);
+              if (codes && codes.length > 0) {
+                stop();
+                onScan(codes[0].rawValue);
+                return;
+              }
+            } catch (_) {}
+            raf = requestAnimationFrame(tick);
+          };
+          tick();
+        } else {
+          canvas = document.createElement("canvas");
+          ctx = canvas.getContext("2d", { willReadFrequently: true });
+          const tick = () => {
+            if (video.videoWidth && video.videoHeight) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const result = jsQR(imageData.data, imageData.width, imageData.height);
+              if (result && result.data) {
+                stop();
+                onScan(result.data);
+                return;
+              }
             }
-          } catch (_) {}
-          raf = requestAnimationFrame(tick);
-        };
-        tick();
+            raf = requestAnimationFrame(tick);
+          };
+          tick();
+        }
       } catch (e) {
         setError("Couldn't open the camera. Check permissions, or use Manual entry.");
       }
