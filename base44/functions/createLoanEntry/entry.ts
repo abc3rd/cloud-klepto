@@ -1,5 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 
+// Free-tier cap: Cloud Klepto Premium ($4.99/mo or $29.99/yr via Polar) removes this.
+const FREE_TIER_ACTIVE_LOAN_CAP = 3;
+const ACTIVE_LOAN_STATUSES = ['active', 'overdue', 'requested_back', 'return_pending'];
+
 // Server-side loan creation: the lender's identity is taken from the
 // authenticated session, never from the client payload, so a caller cannot
 // forge lender_name/lender_email on a loan record.
@@ -19,6 +23,21 @@ Deno.serve(async (req) => {
     const due_date = body.due_date;
     if (!item_name || !borrower_email || !borrower_name || !due_date) {
       return Response.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    // Enforce the free-tier active-loan cap server-side (client-side checks alone
+    // could be bypassed). Premium users skip this entirely.
+    if ((user.subscription_tier || 'free') !== 'premium') {
+      const myLoans = await base44.asServiceRole.entities.LoanItem.filter({ lender_email: user.email });
+      const activeCount = myLoans.filter((l) => ACTIVE_LOAN_STATUSES.includes(l.status)).length;
+      if (activeCount >= FREE_TIER_ACTIVE_LOAN_CAP) {
+        return Response.json({
+          error: 'upgrade_required',
+          message: `Free plan is capped at ${FREE_TIER_ACTIVE_LOAN_CAP} active loans. Upgrade to Cloud Klepto Premium for unlimited loans.`,
+          active_count: activeCount,
+          cap: FREE_TIER_ACTIVE_LOAN_CAP,
+        }, { status: 402 });
+      }
     }
 
     // Authoritative lender identity — any client-supplied lender_* is ignored.
