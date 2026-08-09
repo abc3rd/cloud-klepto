@@ -13,12 +13,15 @@ import { motion } from "framer-motion";
 import SmartPhotoCapture from "../components/loans/SmartPhotoCapture";
 import HandleLookup from "../components/requests/HandleLookup";
 import { recordLedgerEvent } from "../hooks/useLedger";
+import UpgradeSheet from "../components/common/UpgradeSheet";
 
 export default function CreateLoan() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [upgradeReason, setUpgradeReason] = useState("");
 
   useEffect(() => {
     base44.auth.me().then(setUser);
@@ -47,6 +50,12 @@ export default function CreateLoan() {
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.functions.invoke("createLoanEntry", data).then((r) => r.data.loan),
+    onError: (e) => {
+      if (e.response?.data?.error === "upgrade_required") {
+        setUpgradeReason(e.response.data.message);
+        setUpgradeOpen(true);
+      }
+    },
     onSuccess: (newLoan) => {
       queryClient.invalidateQueries({ queryKey: ["loans"] });
       // Record ledger entry — borrower must acknowledge the loan
@@ -246,6 +255,7 @@ export default function CreateLoan() {
           )}
         </Button>
       </motion.form>
+      <UpgradeSheet open={upgradeOpen} onOpenChange={setUpgradeOpen} reason={upgradeReason} />
     </div>
   );
 }
