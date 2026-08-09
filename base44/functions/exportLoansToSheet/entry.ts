@@ -180,7 +180,13 @@ Deno.serve(async (req) => {
     if (action === "export") {
       const user = await base44.auth.me();
       if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-      if (user.role !== "admin") return Response.json({ error: "Forbidden" }, { status: 403 });
+      const isPremium = user.role === "admin" || (user.subscription_tier || "free") === "premium";
+      if (!isPremium) {
+        return Response.json({
+          error: "upgrade_required",
+          message: "Google Sheets export is a Cloud Klepto Premium feature.",
+        }, { status: 402 });
+      }
       const result = await handleExport(base44, user);
       return Response.json(result);
     }
