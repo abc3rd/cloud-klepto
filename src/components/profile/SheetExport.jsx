@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileSpreadsheet, ExternalLink, CheckCircle2, Loader2 } from "lucide-react";
+import { FileSpreadsheet, ExternalLink, CheckCircle2, Loader2, Lock } from "lucide-react";
+import UpgradeSheet from "../common/UpgradeSheet";
 
 export default function SheetExport({ user }) {
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   const fetchStatus = async () => {
     try {
@@ -31,10 +33,16 @@ export default function SheetExport({ user }) {
       const res = await base44.functions.invoke("exportLoansToSheet", { action: "export" });
       setStatus({ configured: true, spreadsheet_url: res.data?.spreadsheet_url });
     } catch (e) {
-      setError(e.response?.data?.error || e.message || "Export failed");
+      if (e.response?.data?.error === "upgrade_required") {
+        setUpgradeOpen(true);
+      } else {
+        setError(e.response?.data?.message || e.response?.data?.error || e.message || "Export failed");
+      }
     }
     setExporting(false);
   };
+
+  const isPremium = user?.role === "admin" || user?.subscription_tier === "premium";
 
   if (loading) return null;
 
@@ -65,13 +73,25 @@ export default function SheetExport({ user }) {
       {error && <p className="text-xs text-destructive">{error}</p>}
 
       <Button
-        onClick={handleExport}
+        onClick={() => (isPremium ? handleExport() : setUpgradeOpen(true))}
         disabled={exporting}
+        variant={isPremium ? "default" : "outline"}
         className="w-full h-11 rounded-2xl font-semibold gap-2"
       >
-        {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
-        {exporting ? "Exporting…" : status?.configured ? "Refresh sheet" : "Export to Sheets"}
+        {exporting ? (
+          <Loader2 className="w-4 h-4 animate-spin" />
+        ) : isPremium ? (
+          <FileSpreadsheet className="w-4 h-4" />
+        ) : (
+          <Lock className="w-4 h-4" />
+        )}
+        {exporting ? "Exporting…" : isPremium ? (status?.configured ? "Refresh sheet" : "Export to Sheets") : "Unlock with Premium"}
       </Button>
+      <UpgradeSheet
+        open={upgradeOpen}
+        onOpenChange={setUpgradeOpen}
+        reason="Google Sheets export is a Cloud Klepto Premium feature."
+      />
     </Card>
   );
 }
