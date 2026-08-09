@@ -23,7 +23,6 @@ export default function SubscriptionCard({ user, onUserUpdated }) {
       const newUrl = `${window.location.pathname}${params.toString() ? `?${params}` : ""}`;
       window.history.replaceState({}, document.title, newUrl);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const refreshStatus = async () => {
