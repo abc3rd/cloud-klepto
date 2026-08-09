@@ -20,6 +20,7 @@ import KleptoKontactEditor from "../components/profile/KleptoKontactEditor";
 import BorrowerRatings from "../components/profile/BorrowerRatings";
 import ContactsSync from "../components/profile/ContactsSync";
 import SheetExport from "../components/profile/SheetExport";
+import SubscriptionCard from "../components/profile/SubscriptionCard";
 import { motion } from "framer-motion";
 
 export default function Profile() {
@@ -108,11 +109,14 @@ export default function Profile() {
 
           <UserQRCode user={user} />
 
+          {/* Subscription status + upgrade */}
+          <SubscriptionCard user={user} onUserUpdated={setUser} />
+
           {/* Contacts — Cash App style device sync + match to Klepto users */}
           <ContactsSync user={user} />
 
-          {/* Google Sheets export (admin records) */}
-          {user?.role === "admin" && <SheetExport user={user} />}
+          {/* Google Sheets export — free users see a locked upsell card */}
+          <SheetExport user={user} />
 
           {/* Borrower Ratings */}
           <BorrowerRatings
