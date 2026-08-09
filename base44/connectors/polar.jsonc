@@ -1,0 +1,15 @@
+{
+  "type": "polar",
+  "scopes": [
+    "products:write",
+    "products:read",
+    "checkouts:write",
+    "checkouts:read",
+    "subscriptions:read",
+    "customers:read",
+    "customers:write",
+    "orders:read",
+    "webhooks:write",
+    "webhooks:read"
+  ]
+}
