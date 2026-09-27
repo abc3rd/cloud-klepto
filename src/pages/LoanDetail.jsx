@@ -114,12 +114,15 @@ export default function LoanDetail() {
         condition_at_return: returnCondition,
       },
     }, {
-      onSuccess: () => recordLedgerEvent({
-        loan,
-        event_type: "return_submitted",
-        event_detail: `Returned in ${returnCondition.replace("_", " ")} condition`,
-        requires_confirmation: true,
-      }),
+      onSuccess: () => {
+        if (returnPhoto) base44.analytics.track({ eventName: "return_photo_uploaded" });
+        recordLedgerEvent({
+          loan,
+          event_type: "return_submitted",
+          event_detail: `Returned in ${returnCondition.replace("_", " ")} condition`,
+          requires_confirmation: true,
+        });
+      },
     });
   };
 

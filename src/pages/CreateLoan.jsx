@@ -61,6 +61,7 @@ export default function CreateLoan() {
     },
     onSuccess: (newLoan) => {
       queryClient.invalidateQueries({ queryKey: ["loans"] });
+      base44.analytics.track({ eventName: "loan_created" });
       // Record ledger entry — borrower must acknowledge the loan
       recordLedgerEvent({
         loan: newLoan,
