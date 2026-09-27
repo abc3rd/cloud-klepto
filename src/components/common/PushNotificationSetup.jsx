@@ -1,93 +1,46 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Bell, BellRing, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { pushPermission, ensurePushSubscription, enablePush } from "@/lib/push";
 
-const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-
-function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = atob(base64);
-  return new Uint8Array([...rawData].map((c) => c.charCodeAt(0)));
-}
-
+// Home-screen banner. On every launch, if permission is already granted, it
+// silently (re)registers this device. Otherwise it offers a one-tap enable.
 export default function PushNotificationSetup() {
-  const [status, setStatus] = useState("unknown");
+  const [status, setStatus] = useState(pushPermission());
   const [dismissed, setDismissed] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  // On every app launch: if permission is already granted, ensure we have a
-  // subscription saved (subscribe if none, always save). This keeps push working
-  // after clearing site data or switching devices without re-prompting.
-  useEffect(() => {
-    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-      setStatus("unsupported");
-      return;
-    }
-    if (Notification.permission !== 'granted') {
-      setStatus(Notification.permission === 'denied' ? 'denied' : 'prompt');
-      return;
-    }
-    (async () => {
-      try {
-        const reg = await navigator.serviceWorker.ready;
-        let sub = await reg.pushManager.getSubscription();
-        if (!sub && VAPID_PUBLIC_KEY) {
-          sub = await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-          });
-        }
-        if (sub) {
-          await base44.functions.invoke('savePushSubscription', { subscription: sub.toJSON() });
-          setStatus('subscribed');
-        } else {
-          setStatus('granted');
-        }
-      } catch (_e) {
-        setStatus('granted');
-      }
-    })();
-  }, []);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (sessionStorage.getItem('push_dismissed')) setDismissed(true);
+    try { if (sessionStorage.getItem("push_dismissed")) setDismissed(true); } catch { /* ignore */ }
+    if (pushPermission() === "granted") {
+      ensurePushSubscription()
+        .then((ok) => setStatus(ok ? "subscribed" : "granted"))
+        .catch(() => setStatus("error"));
+    }
   }, []);
 
   const subscribe = async () => {
-    if (!VAPID_PUBLIC_KEY) {
-      alert("Push notifications are not configured yet. Ask the admin to add VITE_VAPID_PUBLIC_KEY.");
-      return;
-    }
     setLoading(true);
+    setError("");
     try {
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') {
-        setStatus('denied');
-        return;
-      }
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      });
-      await base44.functions.invoke('savePushSubscription', { subscription: sub.toJSON() });
-      setStatus('subscribed');
+      const result = await enablePush();
+      setStatus(result === "granted" ? "subscribed" : result);
+    } catch (e) {
+      setError("Couldn't turn on notifications on this device. Please try again.");
+      setStatus("error");
     } finally {
       setLoading(false);
     }
   };
 
   const dismiss = () => {
-    sessionStorage.setItem('push_dismissed', '1');
+    try { sessionStorage.setItem("push_dismissed", "1"); } catch { /* ignore */ }
     setDismissed(true);
   };
 
-  if (status === 'unsupported' || status === 'denied' || status === 'subscribed' || status === 'granted' || dismissed) {
-    return null;
-  }
+  if (dismissed || ["unsupported", "denied", "subscribed"].includes(status)) return null;
 
   return (
     <AnimatePresence>
@@ -95,25 +48,25 @@ export default function PushNotificationSetup() {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
-        className="mx-5 mb-4 rounded-2xl bg-primary/10 border border-primary/20 p-4 flex items-start gap-3"
+        className="mx-5 mt-4 rounded-2xl bg-primary/10 border border-primary/20 p-4 flex items-start gap-3"
       >
         <div className="w-9 h-9 rounded-xl bg-primary/20 flex items-center justify-center flex-shrink-0 mt-0.5">
           <BellRing className="w-4 h-4 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold">Enable push notifications</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Get instant alerts for new loan requests and return reminders on your phone.</p>
-          <Button
-            size="sm"
-            className="mt-2.5 h-9 rounded-xl text-xs bg-primary gap-1.5"
-            onClick={subscribe}
-            disabled={loading}
-          >
-            {loading ? <div className="w-3 h-3 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" /> : <Bell className="w-3.5 h-3.5" />}
-            Turn on notifications
+          <p className="text-sm font-semibold">Turn on notifications</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Get alerted when someone lends to you, asks to borrow, returns an item, or a due date is near.
+          </p>
+          {error && <p className="text-xs text-destructive mt-1">{error}</p>}
+          <Button size="sm" className="mt-2.5 h-10 rounded-xl text-sm bg-primary gap-1.5" onClick={subscribe} disabled={loading}>
+            {loading
+              ? <div className="w-3.5 h-3.5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+              : <Bell className="w-4 h-4" />}
+            Turn on
           </Button>
         </div>
-        <button onClick={dismiss} aria-label="Dismiss" className="text-muted-foreground hover:text-foreground flex-shrink-0 mt-0.5 min-h-11 min-w-11 flex items-center justify-center">
+        <button onClick={dismiss} aria-label="Dismiss" className="text-muted-foreground hover:text-foreground flex-shrink-0 min-h-11 min-w-11 flex items-center justify-center">
           <X className="w-4 h-4" />
         </button>
       </motion.div>
