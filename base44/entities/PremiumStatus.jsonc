@@ -1,0 +1,39 @@
+{
+  "name": "PremiumStatus",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user (lowercased). Lookup key for premium status."
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "free",
+        "premium"
+      ],
+      "default": "free",
+      "description": "Subscription tier \u2014 only the Polar webhook and service role may write this."
+    },
+    "polar_customer_id": {
+      "type": "string",
+      "description": "Polar customer id (from webhook)"
+    },
+    "premium_since": {
+      "type": "string",
+      "description": "ISO timestamp of when premium was first activated"
+    }
+  },
+  "required": [
+    "user_email",
+    "tier"
+  ],
+  "rls": {
+    "create": false,
+    "read": {
+      "data.user_email": "{{user.email}}"
+    },
+    "update": false,
+    "delete": false
+  }
+}

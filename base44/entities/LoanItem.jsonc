@@ -164,16 +164,7 @@
         }
       ]
     },
-    "update": {
-      "$or": [
-        {
-          "data.lender_email": "{{user.email}}"
-        },
-        {
-          "data.borrower_email": "{{user.email}}"
-        }
-      ]
-    },
+    "update": false,
     "delete": {
       "$or": [
         {

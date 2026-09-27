@@ -4,7 +4,10 @@ import { QueryClient } from '@tanstack/react-query';
 export const queryClientInstance = new QueryClient({
 	defaultOptions: {
 		queries: {
-			refetchOnWindowFocus: false,
+			staleTime: 10000,
+			refetchOnWindowFocus: true,
+			refetchOnReconnect: true,
+			refetchInterval: 60000,
 			retry: 1,
 		},
 	},
