@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileSpreadsheet, ExternalLink, CheckCircle2, Loader2, Lock } from "lucide-react";
 import UpgradeSheet from "../common/UpgradeSheet";
+import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 
 export default function SheetExport({ user }) {
   const [status, setStatus] = useState(null);
@@ -42,7 +43,8 @@ export default function SheetExport({ user }) {
     setExporting(false);
   };
 
-  const isPremium = user?.role === "admin" || user?.subscription_tier === "premium";
+  const { isPremium: isPremiumUser } = usePremiumStatus(user?.email);
+  const isPremium = user?.role === "admin" || isPremiumUser;
 
   if (loading) return null;
 

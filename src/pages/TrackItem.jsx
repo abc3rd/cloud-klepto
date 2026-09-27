@@ -51,7 +51,7 @@ export default function TrackItem() {
   );
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.LoanItem.update(id, data),
+    mutationFn: ({ id, data }) => base44.functions.invoke("updateLoan", { loan_id: id, changes: data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["loans"] });
       setSelectedLoan(null);
@@ -111,7 +111,7 @@ export default function TrackItem() {
                       </div>
                       {loan.tracker_url && isSafeUrl(loan.tracker_url) && (
                         <a href={loan.tracker_url} target="_blank" rel="noopener noreferrer">
-                          <Button size="icon" variant="outline" className="rounded-xl h-9 w-9">
+                          <Button size="icon" variant="outline" className="rounded-xl min-h-11 min-w-11" aria-label="Open tracker app">
                             <ExternalLink className="w-3.5 h-3.5" />
                           </Button>
                         </a>
@@ -169,7 +169,7 @@ export default function TrackItem() {
                       }`}
                     >
                       <div className="text-lg mb-1">{t.icon}</div>
-                      <p className="text-[10px] font-medium">{t.label}</p>
+                      <p className="text-xs font-medium">{t.label}</p>
                     </button>
                   ))}
                 </div>

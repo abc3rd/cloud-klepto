@@ -1,19 +1,23 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Crown, RefreshCw } from "lucide-react";
 import UpgradeSheet from "../common/UpgradeSheet";
+import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 
 // Shown on the Profile page. Free users see an upgrade CTA; premium users see
 // confirmation. Also handles the ?upgraded=1 redirect back from Polar checkout —
 // the webhook usually beats the redirect, but "Refresh status" covers the race.
 export default function SubscriptionCard({ user, onUserUpdated }) {
+  const queryClient = useQueryClient();
   const [checking, setChecking] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
-  const isPremium = user?.role === "admin" || user?.subscription_tier === "premium";
+  const { isPremium: isPremiumUser } = usePremiumStatus(user?.email);
+  const isPremium = user?.role === "admin" || isPremiumUser;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -30,6 +34,7 @@ export default function SubscriptionCard({ user, onUserUpdated }) {
     try {
       const fresh = await base44.auth.me();
       onUserUpdated?.(fresh);
+      queryClient.invalidateQueries({ queryKey: ["premiumStatus"] });
     } catch {
       /* no-op */
     }

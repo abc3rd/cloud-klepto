@@ -211,7 +211,7 @@ export default function ContactsSync({ user }) {
         )}
         {onKlepto.map((c) => <Row key={c.id} c={c} />)}
         {offKlepto.length > 0 && onKlepto.length > 0 && (
-          <div className="pt-2 pb-1"><Badge variant="outline" className="text-[10px] text-muted-foreground">Not on Cloud Klepto</Badge></div>
+          <div className="pt-2 pb-1"><Badge variant="outline" className="text-xs text-muted-foreground">Not on Cloud Klepto</Badge></div>
         )}
         {offKlepto.map((c) => <Row key={c.id} c={c} />)}
       </div>

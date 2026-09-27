@@ -22,6 +22,7 @@ export default function CreateLoan() {
   const [user, setUser] = useState(null);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [upgradeReason, setUpgradeReason] = useState("");
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
     base44.auth.me().then(setUser);
@@ -54,6 +55,8 @@ export default function CreateLoan() {
       if (e.response?.data?.error === "upgrade_required") {
         setUpgradeReason(e.response.data.message);
         setUpgradeOpen(true);
+      } else {
+        setSubmitError(e.response?.data?.error || e.response?.data?.message || e.message || "Could not create loan. Please try again.");
       }
     },
     onSuccess: (newLoan) => {
@@ -83,6 +86,7 @@ export default function CreateLoan() {
     e.preventDefault();
     createMutation.mutate({
       ...form,
+      borrower_email: form.borrower_email.toLowerCase().trim(),
       late_fee: form.late_fee ? parseFloat(form.late_fee) : undefined,
     });
   };
@@ -144,7 +148,7 @@ export default function CreateLoan() {
                 }`}
               >
                 <div className="text-lg mb-1">{t.icon}</div>
-                <p className="text-[10px] font-medium">{t.label}</p>
+                <p className="text-xs font-medium">{t.label}</p>
               </button>
             ))}
           </div>
@@ -239,6 +243,10 @@ export default function CreateLoan() {
             className="rounded-xl bg-muted/50 border-0 text-sm min-h-[80px]"
           />
         </div>
+
+        {submitError && (
+          <p className="text-sm text-destructive text-center">{submitError}</p>
+        )}
 
         <Button
           type="submit"

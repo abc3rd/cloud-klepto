@@ -1,9 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { Webhook } from 'npm:standardwebhooks@1.0.0';
 
-// Receives Polar subscription lifecycle events and syncs User.subscription_tier.
-// Requires the POLAR_WEBHOOK_SECRET app secret (set after registering this endpoint's
-// URL as a webhook in the Polar dashboard/API — see base44/functions/polarCheckout).
+const norm = (s) => String(s || '').toLowerCase().trim();
+
+// Receives Polar subscription lifecycle events and syncs the PremiumStatus entity
+// (not the User record, so users cannot self-elevate via auth.updateMe).
+// Requires the POLAR_WEBHOOK_SECRET app secret.
 Deno.serve(async (req) => {
   try {
     const secret = Deno.env.get('POLAR_WEBHOOK_SECRET');
@@ -27,7 +29,7 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const type = event.type;
     const data = event.data || {};
-    const email = data.customer?.email || data.customer_email;
+    const email = norm(data.customer?.email || data.customer_email);
     if (!email) {
       return Response.json({ received: true, skipped: 'no customer email' });
     }
@@ -35,21 +37,27 @@ Deno.serve(async (req) => {
     const ACTIVE_EVENTS = new Set(['subscription.active', 'subscription.created', 'subscription.updated']);
     const INACTIVE_EVENTS = new Set(['subscription.canceled', 'subscription.revoked', 'subscription.uncanceled_failed']);
 
+    const existing = await base44.asServiceRole.entities.PremiumStatus.filter({ user_email: email });
+    const current = existing[0];
+
     if (ACTIVE_EVENTS.has(type) && (data.status === 'active' || data.status === 'trialing')) {
-      const users = await base44.asServiceRole.entities.User.filter({ email });
-      const user = users[0];
-      if (user) {
-        await base44.asServiceRole.entities.User.update(user.id, {
-          subscription_tier: 'premium',
-          polar_customer_id: data.customer_id || data.customer?.id || user.polar_customer_id,
-          premium_since: user.premium_since || new Date().toISOString(),
+      if (current) {
+        await base44.asServiceRole.entities.PremiumStatus.update(current.id, {
+          tier: 'premium',
+          polar_customer_id: data.customer_id || data.customer?.id || current.polar_customer_id,
+          premium_since: current.premium_since || new Date().toISOString(),
+        });
+      } else {
+        await base44.asServiceRole.entities.PremiumStatus.create({
+          user_email: email,
+          tier: 'premium',
+          polar_customer_id: data.customer_id || data.customer?.id || '',
+          premium_since: new Date().toISOString(),
         });
       }
     } else if (INACTIVE_EVENTS.has(type) || (type === 'subscription.updated' && ['canceled', 'past_due', 'unpaid'].includes(data.status))) {
-      const users = await base44.asServiceRole.entities.User.filter({ email });
-      const user = users[0];
-      if (user) {
-        await base44.asServiceRole.entities.User.update(user.id, { subscription_tier: 'free' });
+      if (current) {
+        await base44.asServiceRole.entities.PremiumStatus.update(current.id, { tier: 'free' });
       }
     }
 

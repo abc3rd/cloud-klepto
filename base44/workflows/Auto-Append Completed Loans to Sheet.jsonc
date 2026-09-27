@@ -1,6 +1,4 @@
 {
-  "name": "Auto-Append Completed Loans to Sheet",
-  "description": "When a loan is marked returned, append the completed entry to the owning user's Google Sheet.",
   "trigger": {
     "condition": "${ ((.trigger.changed_fields | index(\"status\") != null) and (.trigger.data.status == \"returned\")) }",
     "config": {
@@ -25,7 +23,7 @@
           "with": {
             "function_name": "exportLoansToSheet",
             "args": {
-              "secret": "ck_auto_7f3a9e1b2d4c"
+              "secret": "ck_auto_9f2a7c4e8b1d3a6f"
             }
           },
           "then": "end"
@@ -33,6 +31,8 @@
       }
     ]
   },
+  "name": "Auto-Append Completed Loans to Sheet",
+  "description": "When a loan is marked returned, append the completed entry to the owning user's Google Sheet.",
   "x-base44-migrated-from-automation": {
     "legacy_payload_function": "exportLoansToSheet"
   }

@@ -58,11 +58,11 @@ export default function LoanCard({ loan, currentUserEmail }) {
             </p>
 
             <div className="flex items-center justify-between mt-2">
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {daysLoaned} day{daysLoaned !== 1 ? "s" : ""} loaned
               </span>
               {loan.status === "active" && (
-                <span className={`text-[11px] font-medium ${isOverdue ? "text-destructive" : "text-muted-foreground"}`}>
+                <span className={`text-xs font-medium ${isOverdue ? "text-destructive" : "text-muted-foreground"}`}>
                   {isOverdue ? `${Math.abs(daysUntilDue)}d overdue` : `Due ${format(parseISO(loan.due_date), "MMM d")}`}
                 </span>
               )}

@@ -49,7 +49,7 @@ export default function QuickRequestForm({ user, lender, pending, onSubmit, onLe
     if (!ready) return;
     onSubmit({
       lender_name: lender.name,
-      lender_email: lender.email,
+      lender_email: String(lender.email).toLowerCase().trim(),
       item_name: itemName.trim(),
       item_description: "",
       requested_from_date: fromDate,
@@ -95,7 +95,7 @@ export default function QuickRequestForm({ user, lender, pending, onSubmit, onLe
         <form onSubmit={submit} className="space-y-5">
           <div className="flex items-center justify-between p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
             <div className="min-w-0">
-              <p className="text-[10px] uppercase font-semibold text-emerald-700">Lending from</p>
+              <p className="text-xs uppercase font-semibold text-emerald-700">Lending from</p>
               <p className="text-sm font-semibold truncate">{lender.name}</p>
               <p className="text-xs text-muted-foreground truncate">{lender.email}</p>
             </div>

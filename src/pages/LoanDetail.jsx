@@ -59,7 +59,7 @@ export default function LoanDetail() {
   );
 
   const updateMutation = useMutation({
-    mutationFn: ({ data }) => base44.entities.LoanItem.update(id, data),
+    mutationFn: ({ data }) => base44.functions.invoke("updateLoan", { loan_id: id, changes: data }).then((r) => r.data.loan),
     onMutate: async ({ data }) => {
       await queryClient.cancelQueries({ queryKey: ["loan", id] });
       const previous = queryClient.getQueryData(["loan", id]);
@@ -315,7 +315,7 @@ export default function LoanDetail() {
                 <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Return Condition</Label>
                 <Select value={returnCondition} onValueChange={setReturnCondition}>
                   <SelectTrigger className="h-12 rounded-xl bg-muted/50 border-0">
-                    <SelectValue />
+                    <SelectValue>{ { new: "New", like_new: "Like New", good: "Good", fair: "Fair", poor: "Poor" }[returnCondition] }</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="new">New</SelectItem>

@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import BottomNav from "./BottomNav";
+import useRealtimeSync from "@/hooks/useRealtimeSync";
 
 // Tab paths that should preserve their scroll position
 const TAB_PATHS = ["/", "/request", "/activity", "/profile"];
@@ -21,6 +22,7 @@ function getOweringTab(path) {
 }
 
 export default function AppLayout() {
+  useRealtimeSync();
   const location = useLocation();
   const navigate = useNavigate();
   const scrollRef = useRef({});

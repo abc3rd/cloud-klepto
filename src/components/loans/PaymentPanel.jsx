@@ -44,10 +44,7 @@ export default function PaymentPanel({ loan, currentUserEmail }) {
   });
 
   const confirmMutation = useMutation({
-    mutationFn: (id) => base44.entities.LeasePayment.update(id, {
-      status: "confirmed",
-      paid_date: format(new Date(), "yyyy-MM-dd"),
-    }),
+    mutationFn: (id) => base44.functions.invoke("confirmPayment", { payment_id: id, status: "confirmed" }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["payments", loan.id] }),
   });
 
@@ -89,7 +86,8 @@ export default function PaymentPanel({ loan, currentUserEmail }) {
           <Button
             size="icon"
             variant="ghost"
-            className="w-7 h-7 rounded-full"
+            className="min-h-11 min-w-11 rounded-full"
+            aria-label={showForm ? "Close payment form" : "Add payment"}
             onClick={() => setShowForm((v) => !v)}
           >
             {showForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -101,7 +99,7 @@ export default function PaymentPanel({ loan, currentUserEmail }) {
         <div className="p-4 border-b border-border/40 space-y-3 bg-accent/20">
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Amount</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Amount</Label>
               <div className="relative">
                 <DollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
                 <Input
@@ -116,10 +114,10 @@ export default function PaymentPanel({ loan, currentUserEmail }) {
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Type</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Type</Label>
               <Select value={type} onValueChange={setType}>
                 <SelectTrigger className="h-10 rounded-xl bg-background border-border text-xs">
-                  <SelectValue />
+                  <SelectValue>{typeLabels[type]}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="one_time">One-time Pay</SelectItem>
@@ -134,10 +132,10 @@ export default function PaymentPanel({ loan, currentUserEmail }) {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Via</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Via</Label>
               <Select value={method} onValueChange={setMethod}>
                 <SelectTrigger className="h-10 rounded-xl bg-background border-border text-xs">
-                  <SelectValue />
+                  <SelectValue>{methodLabels[method]}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="venmo">Venmo</SelectItem>
@@ -150,7 +148,7 @@ export default function PaymentPanel({ loan, currentUserEmail }) {
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Note</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Note</Label>
               <Input
                 placeholder="Optional..."
                 value={note}
@@ -187,15 +185,15 @@ export default function PaymentPanel({ loan, currentUserEmail }) {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm font-bold">${p.amount?.toFixed(2)}</span>
-                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4">{methodLabels[p.payment_method] || p.payment_method}</Badge>
+                  <Badge variant="outline" className="text-xs px-1.5 py-0 h-4">{methodLabels[p.payment_method] || p.payment_method}</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">{typeLabels[p.payment_type] || p.payment_type}{p.note ? ` · ${p.note}` : ""}</p>
-                {p.paid_date && <p className="text-[10px] text-muted-foreground">{format(parseISO(p.paid_date), "MMM d, yyyy")}</p>}
+                {p.paid_date && <p className="text-xs text-muted-foreground">{format(parseISO(p.paid_date), "MMM d, yyyy")}</p>}
               </div>
               {isLender && p.status === "pending" && (
                 <Button
                   size="sm"
-                  className="h-7 px-2.5 rounded-lg text-xs bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
+                  className="min-h-11 px-3 rounded-lg text-xs bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
                   variant="ghost"
                   onClick={() => confirmMutation.mutate(p.id)}
                 >

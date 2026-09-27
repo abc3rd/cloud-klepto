@@ -85,7 +85,7 @@ export default function PeerProfile() {
             <Card key={label} className="p-3 border-border/50 text-center">
               <Icon className={`w-3.5 h-3.5 mx-auto mb-1 ${color}`} />
               <p className="text-lg font-bold">{value}</p>
-              <p className="text-[10px] text-muted-foreground">{label}</p>
+              <p className="text-xs text-muted-foreground">{label}</p>
             </Card>
           ))}
         </div>

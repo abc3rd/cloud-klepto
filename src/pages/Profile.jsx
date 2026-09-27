@@ -163,7 +163,16 @@ export default function Profile() {
           <Button
             variant="outline"
             className="w-full h-12 rounded-2xl font-semibold gap-2 text-destructive border-destructive/30"
-            onClick={() => base44.auth.logout()}
+            onClick={async () => {
+              try {
+                const reg = await navigator.serviceWorker?.ready;
+                const sub = await reg?.pushManager?.getSubscription();
+                if (sub?.endpoint) {
+                  await base44.functions.invoke("savePushSubscription", { action: "delete", endpoint: sub.endpoint });
+                }
+              } catch (_e) { /* non-blocking */ }
+              base44.auth.logout();
+            }}
           >
             <LogOut className="w-4 h-4" />
             Sign Out

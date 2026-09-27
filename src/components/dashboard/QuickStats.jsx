@@ -36,7 +36,7 @@ export default function QuickStats({ loans, userEmail }) {
             <Icon className={`w-3.5 h-3.5 ${color}`} />
           </div>
           <p className={`text-xl font-black ${color}`}>{value}</p>
-          <p className="text-[10px] text-muted-foreground leading-tight">{label}{sub ? <><br />{sub}</> : ""}</p>
+          <p className="text-xs text-muted-foreground leading-tight">{label}{sub ? <><br />{sub}</> : ""}</p>
         </Card>
       ))}
     </div>

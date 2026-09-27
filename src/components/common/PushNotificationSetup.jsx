@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Bell, BellOff, BellRing, X } from "lucide-react";
+import { Bell, BellRing, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
@@ -14,19 +14,44 @@ function urlBase64ToUint8Array(base64String) {
 }
 
 export default function PushNotificationSetup() {
-  const [status, setStatus] = useState("unknown"); // unknown | unsupported | denied | granted | prompt | subscribed
+  const [status, setStatus] = useState("unknown");
   const [dismissed, setDismissed] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // On every app launch: if permission is already granted, ensure we have a
+  // subscription saved (subscribe if none, always save). This keeps push working
+  // after clearing site data or switching devices without re-prompting.
   useEffect(() => {
     if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
       setStatus("unsupported");
       return;
     }
-    setStatus(Notification.permission === 'granted' ? 'granted' : Notification.permission === 'denied' ? 'denied' : 'prompt');
+    if (Notification.permission !== 'granted') {
+      setStatus(Notification.permission === 'denied' ? 'denied' : 'prompt');
+      return;
+    }
+    (async () => {
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub && VAPID_PUBLIC_KEY) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+          });
+        }
+        if (sub) {
+          await base44.functions.invoke('savePushSubscription', { subscription: sub.toJSON() });
+          setStatus('subscribed');
+        } else {
+          setStatus('granted');
+        }
+      } catch (_e) {
+        setStatus('granted');
+      }
+    })();
   }, []);
 
-  // Already dismissed this session
   useEffect(() => {
     if (sessionStorage.getItem('push_dismissed')) setDismissed(true);
   }, []);
@@ -37,22 +62,22 @@ export default function PushNotificationSetup() {
       return;
     }
     setLoading(true);
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') {
-      setStatus('denied');
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setStatus('denied');
+        return;
+      }
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      });
+      await base44.functions.invoke('savePushSubscription', { subscription: sub.toJSON() });
+      setStatus('subscribed');
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-    });
-
-    await base44.functions.invoke('savePushSubscription', { subscription: sub.toJSON() });
-    setStatus('subscribed');
-    setLoading(false);
   };
 
   const dismiss = () => {
@@ -80,15 +105,15 @@ export default function PushNotificationSetup() {
           <p className="text-xs text-muted-foreground mt-0.5">Get instant alerts for new loan requests and return reminders on your phone.</p>
           <Button
             size="sm"
-            className="mt-2.5 h-8 rounded-xl text-xs bg-primary gap-1.5"
+            className="mt-2.5 h-9 rounded-xl text-xs bg-primary gap-1.5"
             onClick={subscribe}
             disabled={loading}
           >
-            {loading ? <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Bell className="w-3.5 h-3.5" />}
+            {loading ? <div className="w-3 h-3 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" /> : <Bell className="w-3.5 h-3.5" />}
             Turn on notifications
           </Button>
         </div>
-        <button onClick={dismiss} className="text-muted-foreground hover:text-foreground flex-shrink-0 mt-0.5">
+        <button onClick={dismiss} aria-label="Dismiss" className="text-muted-foreground hover:text-foreground flex-shrink-0 mt-0.5 min-h-11 min-w-11 flex items-center justify-center">
           <X className="w-4 h-4" />
         </button>
       </motion.div>

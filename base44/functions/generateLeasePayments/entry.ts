@@ -1,20 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
-import webpush from 'npm:web-push@3.6.7';
-
-async function sendPush(base44, userEmail, title, message, url) {
-  const subs = await base44.asServiceRole.entities.PushSubscription.filter({ user_email: userEmail });
-  if (subs.length === 0) return;
-  const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY');
-  const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY');
-  const VAPID_EMAIL = Deno.env.get('VAPID_EMAIL') || 'mailto:ucp@syncloudconnect.com';
-  if (!VAPID_PUBLIC || !VAPID_PRIVATE) return;
-  webpush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC, VAPID_PRIVATE);
-  const payload = JSON.stringify({ title, body: message, url: url || '/', tag: 'lease' });
-  for (const sub of subs) {
-    const subscription = JSON.parse(sub.subscription_json);
-    await webpush.sendNotification(subscription, payload).catch(() => {});
-  }
-}
+import { sendPush } from '../../shared/push.ts';
 
 function addInterval(dateStr, frequency) {
   const d = new Date(dateStr);
@@ -26,12 +11,10 @@ function addInterval(dateStr, frequency) {
   return d.toISOString().split('T')[0];
 }
 
-const AUTOMATION_SECRET = "ck_auto_7f3a9e1b2d4c";
-
 Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
-    if (body.args?.secret !== AUTOMATION_SECRET) {
+    if (body.args?.secret !== Deno.env.get('AUTOMATION_SECRET')) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

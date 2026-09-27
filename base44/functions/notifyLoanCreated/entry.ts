@@ -1,21 +1,5 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
-import webpush from 'npm:web-push@3.6.7';
-
-async function sendPush(base44, userEmail, title, message, url) {
-  const subs = await base44.asServiceRole.entities.PushSubscription.filter({ user_email: userEmail });
-  if (subs.length === 0) return false;
-  const VAPID_PUBLIC = Deno.env.get('VAPID_PUBLIC_KEY');
-  const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY');
-  const VAPID_EMAIL = Deno.env.get('VAPID_EMAIL') || 'mailto:ucp@syncloudconnect.com';
-  if (!VAPID_PUBLIC || !VAPID_PRIVATE) return false;
-  webpush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC, VAPID_PRIVATE);
-  const payload = JSON.stringify({ title, body: message, url: url || '/', tag: 'loan' });
-  for (const sub of subs) {
-    const subscription = JSON.parse(sub.subscription_json);
-    await webpush.sendNotification(subscription, payload).catch(() => {});
-  }
-  return true;
-}
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { sendPush } from '../../shared/push.ts';
 
 Deno.serve(async (req) => {
   try {

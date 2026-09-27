@@ -38,7 +38,7 @@ export default function ExtensionRequest({ loan, onClose }) {
             <CalendarClock className="w-4 h-4 text-primary" />
             Request Extension
           </h3>
-          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full" onClick={onClose}>
+          <Button variant="ghost" size="icon" className="min-h-11 min-w-11 rounded-full" aria-label="Close" onClick={onClose}>
             <X className="w-3.5 h-3.5" />
           </Button>
         </div>

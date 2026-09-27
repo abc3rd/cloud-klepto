@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { isPremium } from '../../shared/premium.ts';
 
 const HEADERS = [
   "Item", "Lender", "Borrower", "Status", "Loan Date", "Due Date",
@@ -152,8 +153,6 @@ async function handleExport(base44, user) {
   };
 }
 
-const AUTOMATION_SECRET = "ck_auto_7f3a9e1b2d4c";
-
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -164,7 +163,7 @@ Deno.serve(async (req) => {
     // (body.args) with the pre-shared secret. Ignore any client-supplied `data`
     // and fetch the loan authoritatively by id to prevent arbitrary row injection.
     if (body && body.event) {
-      if (body.args?.secret !== AUTOMATION_SECRET) {
+      if (body.args?.secret !== Deno.env.get('AUTOMATION_SECRET')) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });
       }
       let loan = null;
@@ -180,8 +179,8 @@ Deno.serve(async (req) => {
     if (action === "export") {
       const user = await base44.auth.me();
       if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-      const isPremium = user.role === "admin" || (user.subscription_tier || "free") === "premium";
-      if (!isPremium) {
+      const userIsPremium = user.role === "admin" || await isPremium(base44, user.email);
+      if (!userIsPremium) {
         return Response.json({
           error: "upgrade_required",
           message: "Google Sheets export is a Cloud Klepto Premium feature.",

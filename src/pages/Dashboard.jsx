@@ -47,9 +47,9 @@ export default function Dashboard() {
     mutationFn: async (ids) => {
       await Promise.all(
         ids.map((id) =>
-          base44.entities.LoanItem.update(id, {
-            status: "returned",
-            return_date: new Date().toISOString().split("T")[0],
+          base44.functions.invoke("updateLoan", {
+            loan_id: id,
+            changes: { status: "returned", return_date: new Date().toISOString().split("T")[0] },
           })
         )
       );
@@ -134,7 +134,7 @@ export default function Dashboard() {
           </div>
           <div className="relative">
             <Link to="/">
-              <Button size="icon" variant="ghost" className="rounded-full text-white hover:bg-white/10 relative">
+              <Button size="icon" variant="ghost" className="rounded-full text-white hover:bg-white/10 relative min-h-11 min-w-11" aria-label="Notifications">
                 <Bell className="w-5 h-5" />
                 {alerts.length > 0 && (
                   <Badge className="absolute -top-1 -right-1 w-4 h-4 p-0 flex items-center justify-center bg-white text-primary text-xs font-bold rounded-full border-0">

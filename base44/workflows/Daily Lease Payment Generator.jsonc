@@ -1,6 +1,4 @@
 {
-  "name": "Daily Lease Payment Generator",
-  "description": "",
   "trigger": {
     "condition": null,
     "config": {
@@ -32,7 +30,7 @@
           "with": {
             "function_name": "generateLeasePayments",
             "args": {
-              "secret": "ck_auto_7f3a9e1b2d4c"
+              "secret": "ck_auto_9f2a7c4e8b1d3a6f"
             }
           },
           "then": "end"
@@ -40,6 +38,8 @@
       }
     ]
   },
+  "name": "Daily Lease Payment Generator",
+  "description": "",
   "x-base44-migrated-from-automation": {
     "legacy_payload_function": "generateLeasePayments"
   }

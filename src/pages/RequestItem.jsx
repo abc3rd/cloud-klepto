@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import MobileHeader from "../components/layout/MobileHeader";
 import QuickRequestForm from "../components/requests/QuickRequestForm";
+import UpgradeSheet from "../components/common/UpgradeSheet";
 import HandleLookup from "../components/requests/HandleLookup";
 
 export default function RequestItem() {
@@ -54,6 +55,7 @@ export default function RequestItem() {
           email: created.lender_email,
           role: "user",
         }).catch((e) => console.warn("lender invite failed", e));
+        base44.functions.invoke("notifyItemRequest", { request_id: created.id }).catch((e) => console.warn("notifyItemRequest failed", e));
       }
       setTab("outgoing");
       setForm({ lender_name: "", lender_email: "", item_name: "", item_description: "", requested_from_date: "", requested_to_date: "", message: "" });
@@ -61,9 +63,21 @@ export default function RequestItem() {
     },
   });
 
-  const updateMutation = useMutation({
-    mutationFn: ({ id, status }) => base44.entities.ItemRequest.update(id, { status }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["requests"] }),
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [upgradeReason, setUpgradeReason] = useState("");
+
+  const approveMutation = useMutation({
+    mutationFn: ({ request_id, action }) => base44.functions.invoke("approveItemRequest", { request_id, action }),
+    onError: (e) => {
+      if (e.response?.data?.error === "upgrade_required") {
+        setUpgradeReason(e.response.data.message);
+        setUpgradeOpen(true);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["requests"] });
+      queryClient.invalidateQueries({ queryKey: ["loans"] });
+    },
   });
 
   const handleSubmit = (e) => {
@@ -205,11 +219,11 @@ export default function RequestItem() {
                 {r.status === "pending" && (
                   <div className="flex gap-2">
                     <Button size="sm" className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 gap-1"
-                      onClick={() => updateMutation.mutate({ id: r.id, status: "approved" })}>
+                      onClick={() => approveMutation.mutate({ request_id: r.id, action: "approve" })}>
                       <CheckCircle className="w-3.5 h-3.5" />Approve
                     </Button>
                     <Button size="sm" variant="outline" className="flex-1 rounded-xl text-destructive border-destructive/30 gap-1"
-                      onClick={() => updateMutation.mutate({ id: r.id, status: "declined" })}>
+                      onClick={() => approveMutation.mutate({ request_id: r.id, action: "decline" })}>
                       <X className="w-3.5 h-3.5" />Decline
                     </Button>
                   </div>
@@ -238,7 +252,7 @@ export default function RequestItem() {
                 </p>
                 {r.status === "pending" && (
                   <Button size="sm" variant="outline" className="text-xs rounded-xl text-destructive border-destructive/30"
-                    onClick={() => updateMutation.mutate({ id: r.id, status: "cancelled" })}>
+                    onClick={() => approveMutation.mutate({ request_id: r.id, action: "cancel" })}>
                     Cancel Request
                   </Button>
                 )}
@@ -247,6 +261,7 @@ export default function RequestItem() {
           </motion.div>
         )}
       </AnimatePresence>
+      <UpgradeSheet open={upgradeOpen} onOpenChange={setUpgradeOpen} reason={upgradeReason} />
     </div>
   );
 }

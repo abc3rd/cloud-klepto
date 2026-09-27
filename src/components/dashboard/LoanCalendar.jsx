@@ -42,11 +42,11 @@ export default function LoanCalendar({ loans }) {
           <p className="text-sm font-semibold">Loan Calendar</p>
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
+          <Button variant="ghost" size="icon" className="min-h-11 min-w-11 rounded-full" aria-label="Previous month" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
             <ChevronLeft className="w-3.5 h-3.5" />
           </Button>
           <span className="text-xs font-medium w-20 text-center">{format(currentMonth, "MMM yyyy")}</span>
-          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}>
+          <Button variant="ghost" size="icon" className="min-h-11 min-w-11 rounded-full" aria-label="Next month" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}>
             <ChevronRight className="w-3.5 h-3.5" />
           </Button>
         </div>
@@ -55,7 +55,7 @@ export default function LoanCalendar({ loans }) {
       {/* Day headers */}
       <div className="grid grid-cols-7 px-3 pb-1">
         {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-          <div key={d} className="text-center text-[10px] font-semibold text-muted-foreground py-1">{d}</div>
+          <div key={d} className="text-center text-xs font-semibold text-muted-foreground py-1">{d}</div>
         ))}
       </div>
 
@@ -95,11 +95,11 @@ export default function LoanCalendar({ loans }) {
       <div className="flex items-center gap-4 px-4 pb-3 border-t border-border/50 pt-2">
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-primary" />
-          <span className="text-[10px] text-muted-foreground">Loan start</span>
+          <span className="text-xs text-muted-foreground">Loan start</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-yellow-500" />
-          <span className="text-[10px] text-muted-foreground">Due date</span>
+          <span className="text-xs text-muted-foreground">Due date</span>
         </div>
       </div>
 
@@ -112,7 +112,7 @@ export default function LoanCalendar({ loans }) {
                 <div className={`w-2 h-2 rounded-full flex-shrink-0 ${e.type === "due" ? "bg-yellow-500" : "bg-primary"}`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold truncate">{e.loan.item_name}</p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {e.type === "due" ? "Due back" : "Loan starts"} · {e.loan.borrower_name}
                   </p>
                 </div>

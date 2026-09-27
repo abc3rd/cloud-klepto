@@ -24,8 +24,8 @@ export default function ConvertToLease({ loan, onClose }) {
     },
   });
 
-  const updateLoan = useMutation({
-    mutationFn: (data) => base44.entities.LoanItem.update(loan.id, data),
+  const updateLoanMutation = useMutation({
+    mutationFn: (data) => base44.functions.invoke("updateLoan", { loan_id: loan.id, changes: data }).then((r) => r.data.loan),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["loan", loan.id] });
       queryClient.invalidateQueries({ queryKey: ["loans"] });
@@ -56,7 +56,7 @@ export default function ConvertToLease({ loan, onClose }) {
     });
 
     // Mark the loan as a recurring lease
-    await updateLoan.mutateAsync({
+    await updateLoanMutation.mutateAsync({
       is_lease: true,
       lease_frequency: frequency,
       lease_amount: parseFloat(amount),
@@ -103,7 +103,7 @@ export default function ConvertToLease({ loan, onClose }) {
           <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Frequency</Label>
           <Select value={frequency} onValueChange={setFrequency}>
             <SelectTrigger className="h-11 rounded-xl bg-muted/50 border-0 text-sm">
-              <SelectValue />
+              <SelectValue>{ { lease_monthly: "Monthly", lease_weekly: "Weekly" }[frequency] }</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="lease_monthly">Monthly</SelectItem>
@@ -117,7 +117,7 @@ export default function ConvertToLease({ loan, onClose }) {
         <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payment Method</Label>
         <Select value={method} onValueChange={setMethod}>
           <SelectTrigger className="h-11 rounded-xl bg-muted/50 border-0 text-sm">
-            <SelectValue />
+            <SelectValue>{ { venmo: "Venmo", cashapp: "Cash App", paypal: "PayPal", zelle: "Zelle", cash: "Cash", other: "Other" }[method] }</SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="venmo">Venmo</SelectItem>
@@ -145,7 +145,7 @@ export default function ConvertToLease({ loan, onClose }) {
         <Button
           className="flex-1 rounded-xl h-11 text-sm bg-primary gap-2"
           onClick={handleConvert}
-          disabled={!amount || createPayment.isPending || updateLoan.isPending}
+          disabled={!amount || createPayment.isPending || updateLoanMutation.isPending}
         >
           <CheckCircle className="w-4 h-4" />
           Convert to Lease

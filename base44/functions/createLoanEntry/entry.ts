@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { isPremium } from '../../shared/premium.ts';
 
 // Free-tier cap: Cloud Klepto Premium ($4.99/mo or $29.99/yr via Polar) removes this.
 const FREE_TIER_ACTIVE_LOAN_CAP = 3;
@@ -18,7 +19,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
 
     const item_name = body.item_name;
-    const borrower_email = body.borrower_email;
+    const borrower_email = String(body.borrower_email).toLowerCase().trim();
     const borrower_name = body.borrower_name;
     const due_date = body.due_date;
     if (!item_name || !borrower_email || !borrower_name || !due_date) {
@@ -27,7 +28,7 @@ Deno.serve(async (req) => {
 
     // Enforce the free-tier active-loan cap server-side (client-side checks alone
     // could be bypassed). Premium users skip this entirely.
-    if ((user.subscription_tier || 'free') !== 'premium') {
+    if (!await isPremium(base44, user.email)) {
       const myLoans = await base44.asServiceRole.entities.LoanItem.filter({ lender_email: user.email });
       const activeCount = myLoans.filter((l) => ACTIVE_LOAN_STATUSES.includes(l.status)).length;
       if (activeCount >= FREE_TIER_ACTIVE_LOAN_CAP) {

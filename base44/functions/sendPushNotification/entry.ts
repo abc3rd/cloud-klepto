@@ -53,9 +53,16 @@ Deno.serve(async (req) => {
 
   let sent = 0;
   for (const sub of subs) {
-    const subscription = JSON.parse(sub.subscription_json);
-    await webpush.sendNotification(subscription, payload);
-    sent++;
+    try {
+      const subscription = JSON.parse(sub.subscription_json);
+      await webpush.sendNotification(subscription, payload);
+      sent++;
+    } catch (err) {
+      const status = err?.statusCode || err?.response?.status;
+      if (status === 404 || status === 410) {
+        try { await base44.asServiceRole.entities.PushSubscription.delete(sub.id); } catch (_e) {}
+      }
+    }
   }
 
   return Response.json({ sent });

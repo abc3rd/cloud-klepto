@@ -47,7 +47,8 @@ export default function SmartPhotoCapture({ onPhotoTaken, onNameSuggested, label
           <Button
             size="icon"
             variant="destructive"
-            className="absolute top-2 right-2 w-8 h-8 rounded-full"
+            className="absolute top-2 right-2 min-h-11 min-w-11 rounded-full"
+            aria-label="Remove photo"
             onClick={clearPhoto}
           >
             <X className="w-4 h-4" />
@@ -64,7 +65,7 @@ export default function SmartPhotoCapture({ onPhotoTaken, onNameSuggested, label
             <div className="absolute bottom-0 left-0 right-0 bg-black/70 backdrop-blur-sm p-3 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-yellow-400 flex-shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-white/70">AI suggested name:</p>
+                <p className="text-xs text-white/70">AI suggested name:</p>
                 <p className="text-white text-sm font-bold truncate">{suggestion}</p>
               </div>
             </div>
@@ -103,7 +104,7 @@ export default function SmartPhotoCapture({ onPhotoTaken, onNameSuggested, label
       )}
 
       {showAiNaming && !preview && (
-        <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+        <p className="text-xs text-muted-foreground flex items-center gap-1">
           <Sparkles className="w-3 h-3 text-primary" />
           AI will auto-name the item from your photo
         </p>
