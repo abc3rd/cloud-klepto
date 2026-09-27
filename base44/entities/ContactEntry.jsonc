@@ -33,6 +33,11 @@
         "manual"
       ],
       "default": "manual"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional freeform notes about this contact"
     }
   },
   "required": [

@@ -23,6 +23,11 @@
       "type": "string",
       "default": "Loan History",
       "description": "Sheet tab name holding completed loan entries"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional freeform notes about this export configuration"
     }
   },
   "required": [
