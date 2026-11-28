@@ -2,15 +2,29 @@ import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Search, ScanLine, X } from "lucide-react";
-import HandleLookup from "../requests/HandleLookup";
 import QRScanner from "../requests/QRScanner";
+import { normalizeHandle, isValidFormat } from "@/lib/kleptokontact";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// "maya.jones@x.com" -> "Maya Jones"
+function nameFromEmail(email) {
+  return email
+    .split("@")[0]
+    .replace(/[._-]+/g, " ")
+    .replace(/\d+/g, "")
+    .trim()
+    .replace(/\b\w/g, (c) => c.toUpperCase()) || email;
+}
 
 // One row of recent people plus a "Find" option (@handle, QR scan, or name + email).
 // value / onChange use { name, email }.
 export default function PersonPicker({ userEmail, value, onChange, label }) {
   const [finding, setFinding] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const [manual, setManual] = useState({ name: "", email: "" });
+  const [query, setQuery] = useState("");
+  const [looking, setLooking] = useState(false);
+  const [lookupError, setLookupError] = useState("");
 
   const { data: loans = [] } = useQuery({
     queryKey: ["loans"],
@@ -47,7 +61,35 @@ export default function PersonPicker({ userEmail, value, onChange, label }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selectedIsRecent = value && recent.some((r) => r.email === value.email);
-  const manualReady = manual.name.trim() && /.+@.+\..+/.test(manual.email.trim());
+  const q = query.trim();
+  const isEmail = EMAIL_RE.test(q);
+  const handle = normalizeHandle(q);
+  const canLook = isEmail || (handle && isValidFormat(handle));
+
+  // One box: an email is used as-is; anything else is looked up as an @handle.
+  const usePerson = async () => {
+    setLookupError("");
+    if (isEmail) {
+      pick({ name: nameFromEmail(q), email: q });
+      setQuery("");
+      return;
+    }
+    if (!canLook) return;
+    setLooking(true);
+    try {
+      const res = await base44.functions.invoke("resolveKleptokontact", { handle });
+      const u = res?.data?.user;
+      if (u) {
+        pick({ name: u.full_name || u.email, email: u.email });
+        setQuery("");
+      } else {
+        setLookupError("No one with that @handle. Try their email.");
+      }
+    } catch (_e) {
+      setLookupError("Couldn't look that up. Try their email.");
+    }
+    setLooking(false);
+  };
 
   return (
     <div>
@@ -90,31 +132,26 @@ export default function PersonPicker({ userEmail, value, onChange, label }) {
               Scan their code
             </button>
           )}
-          <HandleLookup compact onResolved={pick} />
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-muted-foreground">Or type their name and email</p>
             <input
-              aria-label="Their name"
-              placeholder="Name"
-              value={manual.name}
-              onChange={(e) => setManual((m) => ({ ...m, name: e.target.value }))}
-              className="w-full h-11 rounded-xl bg-card border border-border px-3 text-sm"
+              aria-label="Their email or @handle"
+              placeholder="Their email or @handle"
+              value={query}
+              autoCapitalize="none"
+              autoCorrect="off"
+              inputMode="email"
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); usePerson(); } }}
+              className="w-full h-12 rounded-full bg-card border border-border px-4 text-[15px]"
             />
-            <input
-              aria-label="Their email"
-              type="email"
-              placeholder="Email"
-              value={manual.email}
-              onChange={(e) => setManual((m) => ({ ...m, email: e.target.value }))}
-              className="w-full h-11 rounded-xl bg-card border border-border px-3 text-sm"
-            />
+            {lookupError && <p className="text-xs text-destructive px-2">{lookupError}</p>}
             <button
               type="button"
-              disabled={!manualReady}
-              onClick={() => pick({ name: manual.name.trim(), email: manual.email })}
+              disabled={!canLook || looking}
+              onClick={usePerson}
               className="w-full h-11 rounded-full bg-foreground text-background text-sm font-bold disabled:opacity-40"
             >
-              Use this person
+              {looking ? "Looking…" : "Use this person"}
             </button>
           </div>
         </div>
