@@ -1,41 +1,29 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
+import { ChevronLeft, MoreHorizontal, ArrowLeftRight } from "lucide-react";
+import { differenceInCalendarDays, parseISO, format, addDays } from "date-fns";
 import {
-  Package, Calendar, User, Clock, Camera,
-  RotateCcw, AlertTriangle, ShieldX, CheckCircle, CalendarClock, RefreshCw, DollarSign
-} from "lucide-react";
-import MobileHeader from "../components/layout/MobileHeader";
-import { motion } from "framer-motion";
-import { differenceInDays, parseISO, format } from "date-fns";
-import StatusBadge from "../components/loans/StatusBadge";
-import { Badge } from "@/components/ui/badge";
-import SmartPhotoCapture from "../components/loans/SmartPhotoCapture";
-import ItemHistoryLog from "../components/loans/ItemHistoryLog";
-import ExtensionRequest from "../components/loans/ExtensionRequest";
-import ConvertToLease from "../components/loans/ConvertToLease";
-import PaymentPanel from "../components/loans/PaymentPanel";
-import PeerLedger from "../components/loans/PeerLedger";
-import { recordLedgerEvent } from "../hooks/useLedger";
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/use-toast";
+import ExtensionRequest from "../components/loans/ExtensionRequest";
+import PhotoCircle from "../components/simple/PhotoCircle";
+import { recordLedgerEvent } from "../hooks/useLedger";
 import { useHandleMap, displayParty } from "@/hooks/useHandleMap";
+
+const OPEN = ["active", "return_pending", "requested_back", "overdue"];
 
 export default function LoanDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
-  const [showReturnForm, setShowReturnForm] = useState(false);
-  const [showExtension, setShowExtension] = useState(false);
-  const [showLease, setShowLease] = useState(false);
-  const [returnPhoto, setReturnPhoto] = useState(null);
-  const [returnCondition, setReturnCondition] = useState("good");
+  const [panel, setPanel] = useState(null); // "return" | "extend" | "moretime"
+  const [returnPhoto, setReturnPhoto] = useState("");
+  const [newDue, setNewDue] = useState("");
 
   useEffect(() => {
     base44.auth.me().then(setUser);
@@ -43,440 +31,314 @@ export default function LoanDetail() {
 
   const { data: loan, isLoading } = useQuery({
     queryKey: ["loan", id],
-    queryFn: async () => {
-      const items = await base44.entities.LoanItem.filter({ id });
-      return items[0];
-    },
+    queryFn: async () => (await base44.entities.LoanItem.filter({ id }))[0],
   });
 
-  const { data: allLoans = [] } = useQuery({
-    queryKey: ["loans"],
-    queryFn: () => base44.entities.LoanItem.list("-created_date", 200),
+  const { data: events = [], refetch: refetchEvents } = useQuery({
+    queryKey: ["ledger", id],
+    queryFn: () => base44.entities.TradeLedgerEntry.filter({ loan_id: id }),
+    enabled: !!id,
   });
 
-  const { data: handleMap = {} } = useHandleMap(
-    loan ? [loan.lender_email, loan.borrower_email] : []
-  );
+  const { data: handleMap = {} } = useHandleMap(loan ? [loan.lender_email, loan.borrower_email] : []);
 
   const updateMutation = useMutation({
-    mutationFn: ({ data }) => base44.functions.invoke("updateLoan", { loan_id: id, changes: data }).then((r) => r.data.loan),
-    onMutate: async ({ data }) => {
+    mutationFn: (changes) => base44.functions.invoke("updateLoan", { loan_id: id, changes }).then((r) => r.data.loan),
+    onMutate: async (changes) => {
       await queryClient.cancelQueries({ queryKey: ["loan", id] });
       const previous = queryClient.getQueryData(["loan", id]);
-      queryClient.setQueryData(["loan", id], (old) => old ? { ...old, ...data } : old);
+      queryClient.setQueryData(["loan", id], (old) => (old ? { ...old, ...changes } : old));
       return { previous };
     },
-    onError: (_err, _vars, context) => {
-      if (context?.previous) queryClient.setQueryData(["loan", id], context.previous);
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(["loan", id], ctx.previous);
+      toast({ title: "That didn't save", description: "Please try again." });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["loan", id] });
       queryClient.invalidateQueries({ queryKey: ["loans"] });
-      setShowReturnForm(false);
+      setPanel(null);
     },
   });
 
+  const confirmMutation = useMutation({
+    mutationFn: (entry_id) => base44.functions.invoke("confirmLedgerEntry", { entry_id }),
+    onSuccess: () => {
+      refetchEvents();
+      toast({ title: "Confirmed" });
+    },
+  });
+
+  const log = useCallback(
+    (event_type, event_detail, requires_confirmation) =>
+      recordLedgerEvent({ loan, event_type, event_detail, requires_confirmation }).then(() => refetchEvents()),
+    [loan, refetchEvents]
+  );
+
   if (isLoading) {
     return (
-      <div className="px-5 safe-area-top space-y-4">
-        <Skeleton className="h-8 w-32" />
-        <Skeleton className="h-48 rounded-2xl" />
-        <Skeleton className="h-32 rounded-2xl" />
+      <div className="px-6 safe-area-top space-y-4">
+        <Skeleton className="h-28 w-28 mx-auto rounded-[36px]" />
+        <Skeleton className="h-8 w-48 mx-auto" />
+        <Skeleton className="h-28 rounded-3xl" />
       </div>
     );
   }
-
   if (!loan) {
     return (
-      <div className="px-5 safe-area-top text-center">
-        <p className="text-muted-foreground">Loan not found</p>
+      <div className="px-6 safe-area-top text-center">
+        <p className="text-muted-foreground">We couldn't find that item.</p>
       </div>
     );
   }
 
-  const lenderDisplay = displayParty(handleMap[loan.lender_email]?.kleptokontact, loan.lender_name, loan.lender_email);
-  const borrowerDisplay = displayParty(handleMap[loan.borrower_email]?.kleptokontact, loan.borrower_name, loan.borrower_email);
+  const me = user?.email;
+  const isLender = loan.lender_email === me;
+  const isTrade = loan.kind === "trade";
+  const otherEmail = isLender ? loan.borrower_email : loan.lender_email;
+  const otherName = isLender ? loan.borrower_name : loan.lender_name;
+  const other = displayParty(handleMap[otherEmail]?.kleptokontact, otherName, otherEmail);
+  const otherFirst = String(otherName || other).split(" ")[0];
+  const open = OPEN.includes(loan.status);
+  const days = differenceInCalendarDays(parseISO(loan.due_date), new Date());
+  const overdue = open && days < 0;
 
-  const isLender = loan.lender_email === user?.email;
-  const daysLoaned = differenceInDays(
-    loan.return_date ? parseISO(loan.return_date) : new Date(),
-    parseISO(loan.loan_date)
+  const mineName = isTrade ? (isLender ? loan.item_name : loan.trade_item_name) : loan.item_name;
+  const theirName = isTrade ? (isLender ? loan.trade_item_name : loan.item_name) : null;
+  const title = isTrade ? `${mineName} ⇄ ${theirName}` : loan.item_name;
+  const photo = isTrade && !isLender ? loan.trade_item_photo || loan.item_photo : loan.item_photo;
+
+  const subline = isTrade
+    ? `Traded with ${other} on ${fmt(loan.loan_date)}`
+    : isLender
+    ? `Lent to ${other} on ${fmt(loan.loan_date)}`
+    : `Borrowed from ${other} on ${fmt(loan.loan_date)}`;
+
+  const myPending = events.find(
+    (e) =>
+      e.requires_confirmation &&
+      ((e.party_a_email === me && !e.confirmed_by_a) || (e.party_b_email === me && !e.confirmed_by_b))
   );
-  const daysUntilDue = differenceInDays(parseISO(loan.due_date), new Date());
-  const isOverdue = daysUntilDue < 0 && loan.status === "active";
 
-  const handleReturn = () => {
-    updateMutation.mutate({
-      data: {
-        status: "return_pending",
-        return_photo: returnPhoto,
-        return_date: format(new Date(), "yyyy-MM-dd"),
-        condition_at_return: returnCondition,
-      },
-    }, {
-      onSuccess: () => {
-        if (returnPhoto) base44.analytics.track({ eventName: "return_photo_uploaded" });
-        recordLedgerEvent({
-          loan,
-          event_type: "return_submitted",
-          event_detail: `Returned in ${returnCondition.replace("_", " ")} condition`,
-          requires_confirmation: true,
-        });
-      },
-    });
+  // --- actions -------------------------------------------------------------
+  const today = format(new Date(), "yyyy-MM-dd");
+
+  const gotItBack = () =>
+    updateMutation.mutate(
+      { status: "returned", return_date: today },
+      { onSuccess: () => log("return_confirmed", isTrade ? "Swapped back" : `${loan.lender_name} has it back`, false) }
+    );
+
+  const gaveItBack = () =>
+    updateMutation.mutate(
+      { status: "return_pending", return_date: today, return_photo: returnPhoto || undefined, condition_at_return: "good" },
+      { onSuccess: () => log("return_submitted", isTrade ? "Says they swapped back" : "Says they gave it back", true) }
+    );
+
+  const remind = async () => {
+    updateMutation.mutate(
+      { status: "requested_back" },
+      { onSuccess: () => log("return_submitted", `${loan.lender_name} asked for "${loan.item_name}" back`, true) }
+    );
+    try {
+      await base44.functions.invoke("sendPushNotification", {
+        user_email: loan.borrower_email,
+        title: `${loan.lender_name} would like their ${loan.item_name} back`,
+        message: `Due ${fmt(loan.due_date)}. Tap to see it.`,
+        url: `/loan/${loan.id}`,
+      });
+    } catch (_e) {
+      /* push is best effort */
+    }
+    toast({ title: `Reminder sent to ${otherFirst}` });
   };
 
-  const handleConfirmReturn = () => {
-    updateMutation.mutate({ data: { status: "returned" } }, {
-      onSuccess: () => recordLedgerEvent({
-        loan,
-        event_type: "return_confirmed",
-        event_detail: `Lender confirmed receipt of "${loan.item_name}"`,
-        requires_confirmation: false,
-      }),
-    });
+  const giveMoreTime = () => {
+    if (!newDue) return;
+    updateMutation.mutate(
+      { due_date: newDue, status: "active" },
+      { onSuccess: () => log("extension_requested", `New date: ${newDue}`, false) }
+    );
   };
 
-  const handleRequestBack = () => {
-    updateMutation.mutate({ data: { status: "requested_back" } }, {
-      onSuccess: () => recordLedgerEvent({
-        loan,
-        event_type: "return_submitted",
-        event_detail: `Lender requested "${loan.item_name}" back`,
-        requires_confirmation: true,
-      }),
-    });
-  };
+  const markAs = (status) =>
+    updateMutation.mutate(
+      { status },
+      { onSuccess: () => log(status === "lost" ? "marked_lost" : "marked_stolen", `Marked ${status}`, true) }
+    );
 
-  const handleMarkLost = () => {
-    updateMutation.mutate({ data: { status: "lost" } }, {
-      onSuccess: () => recordLedgerEvent({
-        loan,
-        event_type: "marked_lost",
-        event_detail: `"${loan.item_name}" marked as lost`,
-        requires_confirmation: true,
-      }),
-    });
-  };
+  // --- countdown card -------------------------------------------------------
+  let big = "";
+  let small = "";
+  if (isTrade && loan.keep_for_good) {
+    big = "For good";
+    small = "no swap back";
+  } else if (loan.status === "returned") {
+    big = isTrade ? "Swapped" : "Back";
+    small = loan.return_date ? `on ${fmt(loan.return_date)}` : "";
+  } else if (loan.status === "lost" || loan.status === "stolen") {
+    big = loan.status === "lost" ? "Lost" : "Stolen";
+    small = "marked by the lender";
+  } else if (loan.status === "return_pending") {
+    big = "Checking";
+    small = isLender ? `${otherFirst} says it's back` : `waiting for ${otherFirst} to confirm`;
+  } else if (overdue) {
+    big = `${Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"}`;
+    small = `late · was due ${fmt(loan.due_date)}`;
+  } else {
+    big = days === 0 ? "Today" : `${days} day${days === 1 ? "" : "s"}`;
+    small = `${days === 0 ? "due back" : "left · due back"} ${format(parseISO(loan.due_date), "EEE, MMM d")}`;
+  }
 
-  const handleMarkStolen = () => {
-    updateMutation.mutate({ data: { status: "stolen" } }, {
-      onSuccess: () => recordLedgerEvent({
-        loan,
-        event_type: "marked_stolen",
-        event_detail: `"${loan.item_name}" marked as stolen`,
-        requires_confirmation: true,
-      }),
-    });
-  };
+  const primaryBtn = "w-full h-[60px] rounded-full bg-primary text-primary-foreground text-lg font-extrabold disabled:opacity-50";
+  const secondaryBtn = "h-[54px] rounded-full border border-border bg-card text-base font-bold disabled:opacity-50";
+  const busy = updateMutation.isPending;
+
+  const sortedEvents = [...events].sort((a, b) => String(a.created_date).localeCompare(String(b.created_date)));
 
   return (
-    <div className="px-5 pb-4">
-      <MobileHeader title="Loan Details" />
-
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-        {/* Item Hero */}
-        <Card className="overflow-hidden border-border/50">
-          <div className="p-5">
-            <div className="flex items-start justify-between">
-              <div>
-                <h2 className="text-xl font-bold">{loan.item_name}</h2>
-                {loan.item_description && (
-                  <p className="text-sm text-muted-foreground mt-1">{loan.item_description}</p>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                {loan.is_lease && (
-                  <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 font-semibold text-xs px-2.5 py-1">
-                    Lease
-                  </Badge>
-                )}
-                <StatusBadge status={isOverdue ? "overdue" : loan.status} />
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {/* Details */}
-        <Card className="p-5 space-y-4 border-border/50">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center">
-              <User className="w-4 h-4 text-primary" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Lender</p>
-              <p className="text-sm font-semibold">{lenderDisplay}</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center">
-              <User className="w-4 h-4 text-primary" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Borrower</p>
-              <p className="text-sm font-semibold">{borrowerDisplay}</p>
-            </div>
-          </div>
-
-          <Separator />
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex items-center gap-2.5">
-              <Calendar className="w-4 h-4 text-muted-foreground" />
-              <div>
-                <p className="text-xs text-muted-foreground">Loaned</p>
-                <p className="text-sm font-medium">{format(parseISO(loan.loan_date), "MMM d, yyyy")}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Calendar className="w-4 h-4 text-muted-foreground" />
-              <div>
-                <p className="text-xs text-muted-foreground">Due</p>
-                <p className={`text-sm font-medium ${isOverdue ? "text-destructive" : ""}`}>
-                  {format(parseISO(loan.due_date), "MMM d, yyyy")}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <Clock className="w-4 h-4 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">Days Loaned</p>
-              <p className="text-sm font-medium">{daysLoaned} days</p>
-            </div>
-          </div>
-
-          {loan.condition_at_loan && (
-            <div className="flex items-center gap-2.5">
-              <Package className="w-4 h-4 text-muted-foreground" />
-              <div>
-                <p className="text-xs text-muted-foreground">Condition at Loan</p>
-                <p className="text-sm font-medium capitalize">{loan.condition_at_loan.replace("_", " ")}</p>
-              </div>
-            </div>
-          )}
-
-          {loan.notes && (
-            <>
-              <Separator />
-              <div>
-                <p className="text-xs text-muted-foreground mb-1">Notes</p>
-                <p className="text-sm">{loan.notes}</p>
-              </div>
-            </>
-          )}
-        </Card>
-
-        {/* Photos & Verification */}
-        <Card className="overflow-hidden border-border/50">
-          <div className="p-4 pb-2 flex items-center gap-2">
-            <Camera className="w-4 h-4 text-primary" />
-            <p className="text-sm font-semibold">Photos & Verification</p>
-          </div>
-          {loan.item_photo ? (
-            <div>
-              <p className="text-xs text-muted-foreground px-4 pb-1">Item Photo</p>
-              <img src={loan.item_photo} alt={loan.item_name} className="w-full h-48 object-cover" />
-            </div>
-          ) : (
-            <div className="px-4 pb-3">
-              <p className="text-xs text-muted-foreground italic">No item photo uploaded</p>
-            </div>
-          )}
-          {loan.return_photo && (
-            <div className="mt-2">
-              <p className="text-xs text-muted-foreground px-4 pb-1">Return Photo</p>
-              <img src={loan.return_photo} alt="Return confirmation" className="w-full h-48 object-cover" />
-              {loan.condition_at_return && (
-                <div className="p-4 pt-2">
-                  <p className="text-xs text-muted-foreground">
-                    Returned in <span className="font-medium capitalize">{loan.condition_at_return.replace("_", " ")}</span> condition
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-        </Card>
-
-        {/* Return Form */}
-        {showReturnForm && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}>
-            <Card className="p-5 space-y-4 border-primary/30">
-              <h3 className="font-semibold flex items-center gap-2">
-                <Camera className="w-4 h-4 text-primary" />
-                Return Confirmation
-              </h3>
-              <SmartPhotoCapture onPhotoTaken={setReturnPhoto} />
-              {!returnPhoto && (
-                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Camera className="w-3 h-3" /> Adding a photo is recommended but optional
-                </p>
-              )}
-              <div className="space-y-2">
-                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Return Condition</Label>
-                <Select value={returnCondition} onValueChange={setReturnCondition}>
-                  <SelectTrigger className="h-12 rounded-xl bg-muted/50 border-0">
-                    <SelectValue>{ { new: "New", like_new: "Like New", good: "Good", fair: "Fair", poor: "Poor" }[returnCondition] }</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="new">New</SelectItem>
-                    <SelectItem value="like_new">Like New</SelectItem>
-                    <SelectItem value="good">Good</SelectItem>
-                    <SelectItem value="fair">Fair</SelectItem>
-                    <SelectItem value="poor">Poor</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex gap-3">
-                <Button variant="outline" className="flex-1 rounded-xl" onClick={() => setShowReturnForm(false)}>
-                  Cancel
-                </Button>
-                <Button
-                  className="flex-1 rounded-xl bg-primary hover:bg-primary/90 gap-2"
-                  onClick={handleReturn}
-                  disabled={updateMutation.isPending}
-                >
-                  <CheckCircle className="w-4 h-4" />
-                  Submit Return
-                </Button>
-              </div>
-            </Card>
-          </motion.div>
+    <div className="pb-8">
+      <div className="safe-area-top px-4 flex items-center justify-between">
+        <button type="button" aria-label="Back" onClick={() => navigate(-1)} className="w-11 h-11 rounded-full flex items-center justify-center">
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        {isLender && open && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" aria-label="More options" className="w-11 h-11 rounded-full flex items-center justify-center">
+                <MoreHorizontal className="w-6 h-6" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="rounded-2xl">
+              <DropdownMenuItem onClick={() => setPanel("moretime")}>Change the date</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => markAs("lost")}>Mark as lost</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => markAs("stolen")}>Mark as stolen</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
+      </div>
 
-        {/* Action Buttons */}
-        {loan.status === "active" && (
-          <div className="space-y-3">
-            {!isLender && !showReturnForm && (
-              <Button
-                className="w-full h-14 rounded-2xl text-base font-semibold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 gap-2"
-                onClick={() => setShowReturnForm(true)}
-              >
-                <RotateCcw className="w-4 h-4" />
-                Return Item
-              </Button>
-            )}
-            {!isLender && !showReturnForm && !showExtension && (
-              <Button
-                variant="outline"
-                className="w-full h-12 rounded-2xl font-semibold gap-2 border-primary/30 text-primary"
-                onClick={() => setShowExtension(true)}
-              >
-                <CalendarClock className="w-4 h-4" />
-                Request Extension
-              </Button>
-            )}
-            {showExtension && (
-              <ExtensionRequest loan={loan} onClose={() => setShowExtension(false)} />
-            )}
+      <div className="px-6 pt-2 flex flex-col items-center text-center">
+        <div className={`w-[120px] h-[120px] rounded-[38px] overflow-hidden flex items-center justify-center text-5xl font-black ${isTrade ? "bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-500/20 dark:text-fuchsia-200" : "bg-accent text-primary"}`}>
+          {photo ? <img src={photo} alt="" className="w-full h-full object-cover" /> : isTrade ? <ArrowLeftRight className="w-12 h-12" /> : (loan.item_name || "?").charAt(0).toUpperCase()}
+        </div>
+        <h1 className="mt-4 text-[28px] leading-tight font-extrabold tracking-tight">{title}</h1>
+        <p className="mt-1.5 text-[15px] text-muted-foreground">{subline}</p>
 
-            {isLender && (
-              <Button
-                className="w-full h-14 rounded-2xl text-base font-semibold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 gap-2"
-                onClick={() => setShowReturnForm(true)}
-                disabled={updateMutation.isPending}
-              >
-                <RotateCcw className="w-4 h-4" />
-                Mark as Returned
-              </Button>
-            )}
-            {isLender && (
-              <Button
-                variant="outline"
-                className="w-full h-12 rounded-2xl font-semibold gap-2 border-primary/30 text-primary"
-                onClick={handleRequestBack}
-                disabled={updateMutation.isPending}
-              >
-                <AlertTriangle className="w-4 h-4" />
-                Request Item Back
-              </Button>
-            )}
+        <div className="mt-6 w-full rounded-[28px] bg-card border border-border/60 py-5">
+          <p className="text-[52px] leading-[58px] font-black tracking-[-2px]">{big}</p>
+          {small && <p className="mt-1 text-[15px] font-semibold text-muted-foreground">{small}</p>}
+        </div>
+      </div>
 
-            {isLender && (
-              <div className="flex gap-3">
-                <Button
-                  variant="outline"
-                  className="flex-1 h-12 rounded-2xl font-semibold gap-2 border-destructive/30 text-destructive"
-                  onClick={handleMarkLost}
-                  disabled={updateMutation.isPending}
-                >
-                  <AlertTriangle className="w-4 h-4" />
-                  Mark Lost
-                </Button>
-                <Button
-                  variant="outline"
-                  className="flex-1 h-12 rounded-2xl font-semibold gap-2 border-destructive/30 text-destructive"
-                  onClick={handleMarkStolen}
-                  disabled={updateMutation.isPending}
-                >
-                  <ShieldX className="w-4 h-4" />
-                  Mark Stolen
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {loan.status === "requested_back" && !isLender && !showReturnForm && (
-          <Card className="p-4 border-orange-500/30 bg-orange-500/5">
-            <p className="text-sm font-medium text-orange-600 mb-3">
-              The lender has requested this item back.
-            </p>
-            <Button
-              className="w-full h-12 rounded-2xl font-semibold bg-primary hover:bg-primary/90 gap-2"
-              onClick={() => setShowReturnForm(true)}
+      <div className="px-6 pt-5 space-y-2.5">
+        {myPending && (
+          <div className="p-4 rounded-3xl bg-accent text-accent-foreground">
+            <p className="text-[15px] font-bold">{otherFirst} logged this. Is it right?</p>
+            <p className="text-[13px] opacity-90 mt-0.5">{myPending.event_detail || "Confirm so you both have the same record."}</p>
+            <button
+              type="button"
+              disabled={confirmMutation.isPending}
+              onClick={() => confirmMutation.mutate(myPending.id)}
+              className="mt-3 w-full h-11 rounded-full bg-primary text-primary-foreground text-sm font-bold"
             >
-              <RotateCcw className="w-4 h-4" />
-              Return Item Now
-            </Button>
-          </Card>
+              Yes, confirm
+            </button>
+          </div>
         )}
 
-        {/* Payments & Lease */}
-        <PaymentPanel loan={loan} currentUserEmail={user?.email} />
-
-        {/* Convert to Lease (lender only, active loans) */}
-        {isLender && loan.status === "active" && !showLease && (
-          <Button
-            variant="outline"
-            className="w-full h-12 rounded-2xl font-semibold gap-2 border-primary/30 text-primary"
-            onClick={() => setShowLease(true)}
-          >
-            <RefreshCw className="w-4 h-4" />
-            Convert to Lease
-          </Button>
+        {open && isLender && loan.status !== "return_pending" && (
+          <>
+            <button type="button" className={primaryBtn} disabled={busy} onClick={gotItBack}>
+              {isTrade ? "We swapped back" : "I got it back"}
+            </button>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button type="button" className={secondaryBtn} disabled={busy} onClick={remind}>Remind {otherFirst}</button>
+              <button type="button" className={secondaryBtn} disabled={busy} onClick={() => setPanel(panel === "moretime" ? null : "moretime")}>More time</button>
+            </div>
+          </>
         )}
-        {showLease && (
-          <ConvertToLease loan={loan} onClose={() => setShowLease(false)} />
-        )}
-
-        {/* Peer Trade Ledger */}
-        {loan.lender_email && loan.borrower_email && (
-          <PeerLedger
-            lenderEmail={loan.lender_email}
-            borrowerEmail={loan.borrower_email}
-            lenderName={loan.lender_name}
-            borrowerName={loan.borrower_name}
-            currentUserEmail={user?.email}
-          />
-        )}
-
-        {/* Item History */}
-        <ItemHistoryLog allLoans={allLoans} currentLoanId={id} itemName={loan.item_name} />
 
         {loan.status === "return_pending" && isLender && (
-          <Button
-            className="w-full h-14 rounded-2xl text-base font-semibold bg-emerald-600 hover:bg-emerald-700 shadow-lg gap-2"
-            onClick={handleConfirmReturn}
-            disabled={updateMutation.isPending}
-          >
-            <CheckCircle className="w-4 h-4" />
-            Confirm Return Received
-          </Button>
+          <button type="button" className={primaryBtn} disabled={busy} onClick={gotItBack}>
+            Yes, I have it back
+          </button>
         )}
-      </motion.div>
+
+        {open && !isLender && loan.status !== "return_pending" && (
+          <>
+            <button type="button" className={primaryBtn} disabled={busy} onClick={() => setPanel(panel === "return" ? null : "return")}>
+              {isTrade ? "We swapped back" : "I gave it back"}
+            </button>
+            <button type="button" className={`${secondaryBtn} w-full`} disabled={busy} onClick={() => setPanel(panel === "extend" ? null : "extend")}>
+              Ask for more time
+            </button>
+          </>
+        )}
+
+        {panel === "return" && (
+          <div className="p-4 rounded-3xl bg-muted/50 flex items-center gap-4">
+            <PhotoCircle size="sm" value={returnPhoto} onChange={setReturnPhoto} label="Photo of the returned item" />
+            <div className="flex-1">
+              <p className="text-sm font-bold">Add a photo if you like</p>
+              <p className="text-[13px] text-muted-foreground">{otherFirst} confirms they have it.</p>
+              <button type="button" disabled={busy} onClick={gaveItBack} className="mt-2 h-10 px-5 rounded-full bg-primary text-primary-foreground text-sm font-bold">
+                Send
+              </button>
+            </div>
+          </div>
+        )}
+
+        {panel === "extend" && <ExtensionRequest loan={loan} onClose={() => setPanel(null)} />}
+
+        {panel === "moretime" && (
+          <div className="p-4 rounded-3xl bg-muted/50 space-y-3">
+            <p className="text-sm font-bold">New return date</p>
+            <div className="flex flex-wrap gap-2">
+              {[7, 14, 30].map((d) => {
+                const v = format(addDays(parseISO(loan.due_date), d), "yyyy-MM-dd");
+                return (
+                  <button key={d} type="button" onClick={() => setNewDue(v)} className={`px-4 h-10 rounded-full text-sm font-bold ${newDue === v ? "bg-foreground text-background" : "bg-card border border-border"}`}>
+                    +{d === 30 ? "1 month" : d === 7 ? "1 week" : "2 weeks"}
+                  </button>
+                );
+              })}
+              <input type="date" aria-label="Pick a new date" min={today} value={newDue} onChange={(e) => setNewDue(e.target.value)} className="h-10 px-3 rounded-full bg-card border border-border text-sm" />
+            </div>
+            <button type="button" disabled={!newDue || busy} onClick={giveMoreTime} className="w-full h-11 rounded-full bg-primary text-primary-foreground text-sm font-bold disabled:opacity-40">
+              Save new date
+            </button>
+          </div>
+        )}
+      </div>
+
+      {sortedEvents.length > 0 && (
+        <div className="px-6 pt-7">
+          <p className="text-[13px] font-bold uppercase tracking-wide text-muted-foreground mb-2">History</p>
+          {sortedEvents.map((e) => (
+            <div key={e.id} className="flex items-center gap-3 py-2">
+              <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${e.requires_confirmation && !(e.confirmed_by_a && e.confirmed_by_b) ? "bg-amber-500" : "bg-primary"}`} />
+              <span className="flex-1 text-[15px] font-semibold">{e.event_detail || e.event_type.replace(/_/g, " ")}</span>
+              <span className="text-[13px] text-muted-foreground">{e.event_date ? fmt(e.event_date) : ""}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {loan.notes && (
+        <div className="px-6 pt-4">
+          <p className="text-[13px] font-bold uppercase tracking-wide text-muted-foreground mb-1">Note</p>
+          <p className="text-[15px]">{loan.notes}</p>
+        </div>
+      )}
     </div>
   );
+}
+
+function fmt(d) {
+  try {
+    return format(parseISO(d), "MMM d");
+  } catch {
+    return d || "";
+  }
 }
