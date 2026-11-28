@@ -4,7 +4,7 @@ import BottomNav from "./BottomNav";
 import useRealtimeSync from "@/hooks/useRealtimeSync";
 
 // Tab paths that should preserve their scroll position
-const TAB_PATHS = ["/", "/request", "/activity", "/profile"];
+const TAB_PATHS = ["/", "/activity", "/profile"];
 
 /**
  * Map any route to the tab that owns it, so we can preserve each tab's
@@ -14,10 +14,9 @@ const TAB_PATHS = ["/", "/request", "/activity", "/profile"];
  *   - "/create" is intentionally unowned — it's a one-off action, not a tab sub-route
  */
 function getOweringTab(path) {
-  if (path === "/request") return "/request";
   if (path === "/activity") return "/activity";
   if (path === "/profile" || path === "/track" || path === "/about" || path === "/contact") return "/profile";
-  if (path === "/" || path.startsWith("/loan/") || path.startsWith("/peer/") || path === "/scan") return "/";
+  if (path === "/" || path === "/request" || path.startsWith("/loan/") || path.startsWith("/peer/") || path === "/scan") return "/";
   return null;
 }
 
@@ -90,7 +89,7 @@ export default function AppLayout() {
     <div className="h-[100dvh] bg-background max-w-lg mx-auto relative flex flex-col overflow-hidden">
       <main
         ref={mainRef}
-        className="flex-1 overflow-y-auto pb-24 overscroll-contain"
+        className={`flex-1 overflow-y-auto overscroll-contain ${["/create", "/trade"].includes(location.pathname) ? "" : "pb-24"}`}
       >
         <Outlet />
       </main>
