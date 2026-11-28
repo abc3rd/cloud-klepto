@@ -54,28 +54,19 @@ Deno.serve(async (req) => {
       await base44.asServiceRole.integrations.Core.SendEmail({
         to: other_email,
         subject: `Trade from ${lender_name}: "${item_name}" for your "${trade_item_name}"`,
-        body: `Hi ${other_name},
-
-${lender_name} logged a trade with you on Cloud Klepto.
-
-They give: ${item_name}
-You give: ${trade_item_name}
-${when}
-
-Open Cloud Klepto to confirm it. Items only, no money involved.
-
-Thanks,
-Cloud Klepto`,
+        body: `Hi ${other_name},\n\n${lender_name} logged a trade with you on Cloud Klepto.\n\nThey give: ${item_name}\nYou give: ${trade_item_name}\n${when}\n\nOpen Cloud Klepto to confirm it. Items only, no money involved.\n\nThanks,\nCloud Klepto`,
       });
     } catch (_e) { /* non-blocking */ }
 
-    await sendPush(
-      base44,
-      other_email,
-      'New trade',
-      `${lender_name}: "${item_name}" for your "${trade_item_name}"`,
-      `/loan/${trade.id}`,
-    ).catch(() => {});
+    try {
+      await sendPush(
+        base44,
+        other_email,
+        'New trade',
+        `${lender_name}: "${item_name}" for your "${trade_item_name}"`,
+        `/loan/${trade.id}`,
+      );
+    } catch (_e) { /* non-blocking */ }
 
     return Response.json({ loan: trade });
   } catch (error) {
