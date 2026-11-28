@@ -20,6 +20,7 @@ import ResetPassword from '@/pages/ResetPassword';
 // Lazy-loaded app pages
 const Dashboard   = lazy(() => import('./pages/Dashboard'));
 const CreateLoan  = lazy(() => import('./pages/CreateLoan'));
+const Trade       = lazy(() => import('./pages/Trade'));
 const LoanDetail  = lazy(() => import('./pages/LoanDetail'));
 const Activity    = lazy(() => import('./pages/Activity'));
 const Profile     = lazy(() => import('./pages/Profile'));
@@ -57,6 +58,7 @@ const AnimatedRoutes = () => {
           <Route element={<AppLayout />}>
             <Route path="/" element={<PageTransition><PageSuspense><Dashboard /></PageSuspense></PageTransition>} />
             <Route path="/create" element={<PageTransition><PageSuspense><CreateLoan /></PageSuspense></PageTransition>} />
+            <Route path="/trade" element={<PageTransition><PageSuspense><Trade /></PageSuspense></PageTransition>} />
             <Route path="/loan/:id" element={<PageTransition><PageSuspense><LoanDetail /></PageSuspense></PageTransition>} />
             <Route path="/activity" element={<PageTransition><PageSuspense><Activity /></PageSuspense></PageTransition>} />
             <Route path="/scan" element={<PageTransition><PageSuspense><Scan /></PageSuspense></PageTransition>} />
