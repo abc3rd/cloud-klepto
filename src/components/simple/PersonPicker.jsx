@@ -17,7 +17,7 @@ function nameFromEmail(email) {
     .replace(/\b\w/g, (c) => c.toUpperCase()) || email;
 }
 
-// One row of recent people plus a "Find" option (@handle, QR scan, or name + email).
+// One row of recent people plus a "Find" option (QR scan, or one box for an email or @handle).
 // value / onChange use { name, email }.
 export default function PersonPicker({ userEmail, value, onChange, label }) {
   const [finding, setFinding] = useState(false);
@@ -67,7 +67,7 @@ export default function PersonPicker({ userEmail, value, onChange, label }) {
   const canLook = isEmail || (handle && isValidFormat(handle));
 
   // One box: an email is used as-is; anything else is looked up as an @handle.
-  const usePerson = async () => {
+  const choosePerson = async () => {
     setLookupError("");
     if (isEmail) {
       pick({ name: nameFromEmail(q), email: q });
@@ -141,14 +141,14 @@ export default function PersonPicker({ userEmail, value, onChange, label }) {
               autoCorrect="off"
               inputMode="email"
               onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); usePerson(); } }}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); choosePerson(); } }}
               className="w-full h-12 rounded-full bg-card border border-border px-4 text-[15px]"
             />
             {lookupError && <p className="text-xs text-destructive px-2">{lookupError}</p>}
             <button
               type="button"
               disabled={!canLook || looking}
-              onClick={usePerson}
+              onClick={choosePerson}
               className="w-full h-11 rounded-full bg-foreground text-background text-sm font-bold disabled:opacity-40"
             >
               {looking ? "Looking…" : "Use this person"}
