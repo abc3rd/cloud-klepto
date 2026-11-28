@@ -199,7 +199,7 @@ export default function PrivacyPolicy() {
             the following methods, both accepted as valid data-deletion requests:
           </p>
           <ul className="space-y-1.5">
-            <li className={LI}><span className="font-medium text-foreground">In the app:</span> Profile → Delete Account, which submits a deletion request to our team.</li>
+            <li className={LI}><span className="font-medium text-foreground">In the app:</span> Me → Delete my account, which submits a deletion request to our team.</li>
             <li className={LI}><span className="font-medium text-foreground">By email:</span> ucp@syncloudconnect.com (our designated data-deletion request contact).</li>
           </ul>
           <p className={P}>
