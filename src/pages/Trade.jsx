@@ -10,6 +10,47 @@ import BackByPicker, { defaultBackBy } from "../components/simple/BackByPicker";
 import PhotoCircle from "../components/simple/PhotoCircle";
 import { toast } from "@/components/ui/use-toast";
 
+// A trade is a LoanItem with kind "trade": I (lender_*) give item_name, they (borrower_*) give trade_item_name.
+// Items only, no money. The record's RLS only lets me create it with my own email as lender.
+async function createTrade(user, d) {
+  const today = format(new Date(), "yyyy-MM-dd");
+  const me = user?.full_name || "Me";
+  const trade = await base44.entities.LoanItem.create({
+    kind: "trade",
+    item_name: d.item_name,
+    item_photo: d.item_photo || "",
+    trade_item_name: d.trade_item_name,
+    trade_item_photo: d.trade_item_photo || "",
+    keep_for_good: d.keep_for_good,
+    tag: "other",
+    lender_email: user.email,
+    lender_name: me,
+    borrower_email: d.other_email,
+    borrower_name: d.other_name,
+    status: d.keep_for_good ? "returned" : "active",
+    loan_date: today,
+    due_date: d.keep_for_good ? today : d.due_date,
+    ...(d.keep_for_good ? { return_date: today } : {}),
+    condition_at_loan: "good",
+    notes: "",
+  });
+  const when = d.keep_for_good ? "Keep for good" : `Swap back by ${d.due_date}`;
+  base44.integrations.Core.SendEmail({
+    to: d.other_email,
+    subject: `Trade from ${me}: "${d.item_name}" for your "${d.trade_item_name}"`,
+    body: `Hi ${d.other_name},\n\n${me} logged a trade with you on Cloud Klepto.\n\nThey give: ${d.item_name}\nYou give: ${d.trade_item_name}\n${when}\n\nOpen Cloud Klepto to confirm it. Items only, no money involved.\n\nThanks,\nCloud Klepto`,
+  }).catch((e) => console.warn("trade email failed", e));
+  base44.functions
+    .invoke("sendPushNotification", {
+      user_email: d.other_email,
+      title: "New trade",
+      message: `${me}: "${d.item_name}" for your "${d.trade_item_name}"`,
+      url: `/loan/${trade.id}`,
+    })
+    .catch(() => {});
+  return trade;
+}
+
 // Swap one item for another. Items only, no money.
 export default function Trade() {
   const navigate = useNavigate();
@@ -31,7 +72,7 @@ export default function Trade() {
   const firstName = person ? (person.name || person.email).split(" ")[0] : "";
 
   const tradeMutation = useMutation({
-    mutationFn: (data) => base44.functions.invoke("createTradeEntry", data).then((r) => r.data.loan),
+    mutationFn: (data) => createTrade(user, data),
     onError: (e) => setError(e.response?.data?.error || e.message || "Couldn't save the trade. Please try again."),
     onSuccess: (trade) => {
       queryClient.invalidateQueries({ queryKey: ["loans"] });
