@@ -132,6 +132,28 @@
     "tracker_location": {
       "type": "string",
       "description": "Manual last known location"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "loan",
+        "trade"
+      ],
+      "default": "loan",
+      "description": "Whether this record is a loan or a trade"
+    },
+    "trade_item_name": {
+      "type": "string",
+      "description": "The item the other person gives in a trade"
+    },
+    "trade_item_photo": {
+      "type": "string",
+      "description": "Photo URL of the item the other person gives in a trade"
+    },
+    "keep_for_good": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when a trade has no swap-back date"
     }
   },
   "required": [
