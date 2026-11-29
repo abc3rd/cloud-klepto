@@ -82,7 +82,7 @@ export default function Contact() {
               <div>
                 <p className="text-sm font-semibold">Send your request</p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Email us at <a href="mailto:ucp@syncloudconnect.com?subject=Account%20Deletion%20Request" className="font-medium text-primary underline">ucp@syncloudconnect.com</a> with the subject line "Account Deletion Request," or open Profile → Delete Account in the app. Include the email address registered to your account.
+                  Email us at <a href="mailto:ucp@syncloudconnect.com?subject=Account%20Deletion%20Request" className="font-medium text-primary underline">ucp@syncloudconnect.com</a> with the subject line "Account Deletion Request," or open Me → Delete my account in the app. Include the email address registered to your account.
                 </p>
               </div>
             </div>
