@@ -3,8 +3,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Cloud Klepto';
   const options = {
     body: data.body || '',
-    icon: 'https://media.base44.com/images/public/69fd2f0b3d58629de5a79454/4d59c0609_generated_image.png',
-    badge: 'https://media.base44.com/images/public/69fd2f0b3d58629de5a79454/4d59c0609_generated_image.png',
+    icon: '/icon.svg',
+    badge: '/icon.svg',
     tag: data.tag || 'cloudklepto',
     data: { url: data.url || '/' },
     requireInteraction: data.requireInteraction || false,

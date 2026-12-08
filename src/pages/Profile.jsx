@@ -8,12 +8,10 @@ import {
   AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
 import KleptoKontactEditor from "../components/profile/KleptoKontactEditor";
-import SubscriptionCard from "../components/profile/SubscriptionCard";
 import { pushPermission, enablePush } from "@/lib/push";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
-  const [showPlan, setShowPlan] = useState(false);
   const [push, setPush] = useState(pushPermission());
 
   useEffect(() => {
@@ -79,15 +77,6 @@ export default function Profile() {
             <span className="flex-1 text-base font-semibold">Reminders</span>
             <span className={`text-sm ${push === "granted" ? "text-muted-foreground" : "text-primary font-bold"}`}>{remindersLabel}</span>
           </button>
-          <button type="button" onClick={() => setShowPlan((v) => !v)} className={`${row} w-full text-left`}>
-            <span className="flex-1 text-base font-semibold">Plan</span>
-            <ChevronDown className={`w-[18px] h-[18px] text-muted-foreground transition-transform ${showPlan ? "rotate-180" : ""}`} />
-          </button>
-          {showPlan && (
-            <div className="p-3 border-b border-border/60">
-              <SubscriptionCard user={user} onUserUpdated={setUser} />
-            </div>
-          )}
           <Link to="/privacy" className={row}>
             <span className="flex-1 text-base font-semibold">Privacy</span>
             <ChevronRight className="w-[18px] h-[18px] text-muted-foreground" />

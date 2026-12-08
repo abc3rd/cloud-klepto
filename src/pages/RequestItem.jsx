@@ -13,7 +13,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import MobileHeader from "../components/layout/MobileHeader";
 import QuickRequestForm from "../components/requests/QuickRequestForm";
-import UpgradeSheet from "../components/common/UpgradeSheet";
 import HandleLookup from "../components/requests/HandleLookup";
 
 export default function RequestItem() {
@@ -63,16 +62,10 @@ export default function RequestItem() {
     },
   });
 
-  const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [upgradeReason, setUpgradeReason] = useState("");
-
   const approveMutation = useMutation({
     mutationFn: ({ request_id, action }) => base44.functions.invoke("approveItemRequest", { request_id, action }),
     onError: (e) => {
-      if (e.response?.data?.error === "upgrade_required") {
-        setUpgradeReason(e.response.data.message);
-        setUpgradeOpen(true);
-      }
+      console.error("approveItemRequest failed", e);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["requests"] });
@@ -261,7 +254,6 @@ export default function RequestItem() {
           </motion.div>
         )}
       </AnimatePresence>
-      <UpgradeSheet open={upgradeOpen} onOpenChange={setUpgradeOpen} reason={upgradeReason} />
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 import { Cloud, ArrowUpRight, ArrowDownLeft, ArrowLeftRight, Bell, ChevronRight, Check, X } from "lucide-react";
 import PullToRefresh from "../components/common/PullToRefresh";
 import PushNotificationSetup from "../components/common/PushNotificationSetup";
-import UpgradeSheet from "../components/common/UpgradeSheet";
 import LoanCard, { describeLoan } from "../components/loans/LoanCard";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -14,8 +13,7 @@ const OPEN = ["active", "return_pending", "requested_back", "overdue"];
 export default function Dashboard() {
   const [user, setUser] = useState(null);
   const [ledgerPending, setLedgerPending] = useState([]);
-  const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [upgradeReason, setUpgradeReason] = useState("");
+
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -59,10 +57,7 @@ export default function Dashboard() {
   const answerMutation = useMutation({
     mutationFn: ({ request_id, action }) => base44.functions.invoke("approveItemRequest", { request_id, action }),
     onError: (e) => {
-      if (e.response?.data?.error === "upgrade_required") {
-        setUpgradeReason(e.response.data.message);
-        setUpgradeOpen(true);
-      }
+      console.error("approveItemRequest failed", e);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["requests"] });
@@ -234,7 +229,6 @@ export default function Dashboard() {
           )}
         </div>
       </div>
-      <UpgradeSheet open={upgradeOpen} onOpenChange={setUpgradeOpen} reason={upgradeReason} />
     </PullToRefresh>
   );
 }

@@ -9,24 +9,6 @@
   "theme_color": "#31509C",
   "icons": [
     {
-      "src": "https://media.base44.com/images/public/69fd2f0b3d58629de5a79454/4d59c0609_generated_image.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "https://media.base44.com/images/public/69fd2f0b3d58629de5a79454/4d59c0609_generated_image.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "https://media.base44.com/images/public/69fd2f0b3d58629de5a79454/4d59c0609_generated_image.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",

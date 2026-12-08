@@ -5,7 +5,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { format } from "date-fns";
 import { recordLedgerEvent } from "../hooks/useLedger";
-import UpgradeSheet from "../components/common/UpgradeSheet";
 import PersonPicker from "../components/simple/PersonPicker";
 import BackByPicker, { defaultBackBy } from "../components/simple/BackByPicker";
 import PhotoCircle from "../components/simple/PhotoCircle";
@@ -29,8 +28,6 @@ export default function CreateLoan() {
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);
   const [error, setError] = useState("");
-  const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [upgradeReason, setUpgradeReason] = useState("");
 
   useEffect(() => {
     base44.auth.me().then(setUser);
@@ -42,12 +39,7 @@ export default function CreateLoan() {
   const lendMutation = useMutation({
     mutationFn: (data) => base44.functions.invoke("createLoanEntry", data).then((r) => r.data.loan),
     onError: (e) => {
-      if (e.response?.data?.error === "upgrade_required") {
-        setUpgradeReason(e.response.data.message);
-        setUpgradeOpen(true);
-      } else {
-        setError(e.response?.data?.error || e.message || "Couldn't save that. Please try again.");
-      }
+      setError(e.message || "Couldn't save that. Please try again.");
     },
     onSuccess: (newLoan) => {
       queryClient.invalidateQueries({ queryKey: ["loans"] });
@@ -186,7 +178,6 @@ export default function CreateLoan() {
           {lend ? "They get a note and confirm it in the app." : "They get a note and can say yes or no."}
         </p>
       </div>
-      <UpgradeSheet open={upgradeOpen} onOpenChange={setUpgradeOpen} reason={upgradeReason} />
     </div>
   );
 }

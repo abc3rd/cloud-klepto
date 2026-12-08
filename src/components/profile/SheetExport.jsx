@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileSpreadsheet, ExternalLink, CheckCircle2, Loader2, Lock } from "lucide-react";
-import UpgradeSheet from "../common/UpgradeSheet";
-import { usePremiumStatus } from "@/hooks/usePremiumStatus";
+import { FileSpreadsheet, ExternalLink, CheckCircle2, Loader2 } from "lucide-react";
 
+// Google Sheets export card. Item-for-item strip (owner order 2026-12-08):
+// the Premium gate and the Polar upgrade sheet are gone — export is a
+// standard feature for every user. The export itself runs through the
+// exportLoansToSheet server function, which is sovereign phase two; until
+// that service exists the invoke fails loudly and the error shows here.
 export default function SheetExport({ user }) {
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
-  const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   const fetchStatus = async () => {
     try {
@@ -34,17 +36,10 @@ export default function SheetExport({ user }) {
       const res = await base44.functions.invoke("exportLoansToSheet", { action: "export" });
       setStatus({ configured: true, spreadsheet_url: res.data?.spreadsheet_url });
     } catch (e) {
-      if (e.response?.data?.error === "upgrade_required") {
-        setUpgradeOpen(true);
-      } else {
-        setError(e.response?.data?.message || e.response?.data?.error || e.message || "Export failed");
-      }
+      setError(e.response?.data?.message || e.response?.data?.error || e.message || "Export failed");
     }
     setExporting(false);
   };
-
-  const { isPremium: isPremiumUser } = usePremiumStatus(user?.email);
-  const isPremium = user?.role === "admin" || isPremiumUser;
 
   if (loading) return null;
 
@@ -75,25 +70,17 @@ export default function SheetExport({ user }) {
       {error && <p className="text-xs text-destructive">{error}</p>}
 
       <Button
-        onClick={() => (isPremium ? handleExport() : setUpgradeOpen(true))}
+        onClick={handleExport}
         disabled={exporting}
-        variant={isPremium ? "default" : "outline"}
         className="w-full h-11 rounded-2xl font-semibold gap-2"
       >
         {exporting ? (
           <Loader2 className="w-4 h-4 animate-spin" />
-        ) : isPremium ? (
-          <FileSpreadsheet className="w-4 h-4" />
         ) : (
-          <Lock className="w-4 h-4" />
+          <FileSpreadsheet className="w-4 h-4" />
         )}
-        {exporting ? "Exporting…" : isPremium ? (status?.configured ? "Refresh sheet" : "Export to Sheets") : "Unlock with Premium"}
+        {exporting ? "Exporting…" : status?.configured ? "Refresh sheet" : "Export to Sheets"}
       </Button>
-      <UpgradeSheet
-        open={upgradeOpen}
-        onOpenChange={setUpgradeOpen}
-        reason="Google Sheets export is a Cloud Klepto Premium feature."
-      />
     </Card>
   );
 }

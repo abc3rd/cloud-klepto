@@ -18,14 +18,12 @@ export default function useRealtimeSync() {
       queryClient.invalidateQueries({ queryKey: ["loans"] });
       queryClient.invalidateQueries({ queryKey: ["loan"] });
       queryClient.invalidateQueries({ queryKey: ["requests"] });
-      queryClient.invalidateQueries({ queryKey: ["payments"] });
       queryClient.invalidateQueries({ queryKey: ["ratings"] });
     };
 
     const unsubscribers = [
       base44.entities.LoanItem.subscribe(invalidateAll),
       base44.entities.ItemRequest.subscribe(invalidateAll),
-      base44.entities.LeasePayment.subscribe(invalidateAll),
       base44.entities.BorrowerRating.subscribe(invalidateAll),
       base44.entities.TradeLedgerEntry.subscribe(invalidateAll),
     ].filter(Boolean);
