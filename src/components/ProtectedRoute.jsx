@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
@@ -10,6 +10,15 @@ const DefaultFallback = () => (
 
 export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthenticatedElement }) {
   const { isAuthenticated, isLoadingAuth, authError } = useAuth();
+  const location = useLocation();
+  // Signed-out visitors (e.g. a phone camera opening /scan?u=...) go to
+  // sign in and are returned to where they were headed — no dead ends.
+  const signInRedirect = (
+    <Navigate
+      to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+      replace
+    />
+  );
 
   if (isLoadingAuth) {
     return fallback;
@@ -19,11 +28,11 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
     }
-    return unauthenticatedElement;
+    return unauthenticatedElement || signInRedirect;
   }
 
   if (!isAuthenticated) {
-    return unauthenticatedElement;
+    return signInRedirect;
   }
 
   return <Outlet />;

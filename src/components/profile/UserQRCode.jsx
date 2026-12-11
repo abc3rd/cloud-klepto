@@ -2,12 +2,13 @@ import { useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
+import { buildUserQrUrl } from "@/lib/qrPayload";
 
-// Simple QR code generator using a public API (no library needed)
+// Simple QR code generator using a public API (no library needed).
+// The code encodes a real app URL (no email/personal data) so a phone
+// camera opens Cloud Klepto instead of offering to send mail.
 export default function UserQRCode({ user }) {
-  const qrData = encodeURIComponent(
-    JSON.stringify({ id: user?.id, name: user?.full_name, email: user?.email, kleptokontact: user?.kleptokontact })
-  );
+  const qrData = encodeURIComponent(buildUserQrUrl(user));
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=31509c&bgcolor=ffffff&data=${qrData}`;
 
   const handleDownload = () => {

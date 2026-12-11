@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import KleptoKontactEditor from "../components/profile/KleptoKontactEditor";
 import { pushPermission, enablePush } from "@/lib/push";
+import { buildUserQrUrl } from "@/lib/qrPayload";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
@@ -18,9 +19,9 @@ export default function Profile() {
     base44.auth.me().then(setUser);
   }, []);
 
-  const qrData = encodeURIComponent(
-    JSON.stringify({ id: user?.id, name: user?.full_name, email: user?.email, kleptokontact: user?.kleptokontact })
-  );
+  // QR encodes a real app URL (no email/personal data) so a phone camera
+  // opens Cloud Klepto instead of offering to send mail. See lib/qrPayload.
+  const qrData = encodeURIComponent(buildUserQrUrl(user));
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=10131f&bgcolor=ffffff&data=${qrData}`;
 
   const turnOnReminders = async () => {

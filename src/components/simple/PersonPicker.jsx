@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Search, ScanLine, X } from "lucide-react";
 import QRScanner from "../requests/QRScanner";
 import { normalizeHandle, isValidFormat } from "@/lib/kleptokontact";
+import { resolveScannedQr } from "@/lib/qrPerson";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -50,14 +51,15 @@ export default function PersonPicker({ userEmail, value, onChange, label }) {
     setScanning(false);
   };
 
-  const handleScan = useCallback((raw) => {
+  // Accepts both the new URL QR format and legacy JSON codes.
+  const handleScan = useCallback(async (raw) => {
+    setScanning(false);
     try {
-      const data = JSON.parse(raw);
-      if (data?.email) pick({ name: data.name || data.email, email: data.email });
+      const person = await resolveScannedQr(raw);
+      if (person) pick(person);
     } catch (_) {
       /* not a Cloud Klepto code */
     }
-    setScanning(false);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selectedIsRecent = value && recent.some((r) => r.email === value.email);
