@@ -1,31 +1,64 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ScanLine, QrCode } from "lucide-react";
 import MobileHeader from "../components/layout/MobileHeader";
 import QRScanner from "../components/requests/QRScanner";
 import { motion } from "framer-motion";
+import { resolveQrIdentifier, resolveScannedQr } from "@/lib/qrPerson";
 
 export default function Scan() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [scanning, setScanning] = useState(false);
+  const [resolving, setResolving] = useState(false);
+  const [resolveError, setResolveError] = useState("");
+  const openedIdentifier = useRef("");
 
-  const handleScan = (rawValue) => {
+  const goCreate = (person) =>
+    navigate("/create", {
+      state: { borrower_name: person.name || "", borrower_email: person.email },
+    });
+
+  // Cold open from a phone camera: /scan?u=<kleptokontact-or-id>.
+  // (Signed-out visitors are sent to sign in first and returned here —
+  // see ProtectedRoute + safeReturnTo.) Resolve the person and continue
+  // straight into the lend flow with them preselected.
+  useEffect(() => {
+    const identifier = searchParams.get("u");
+    if (!identifier || openedIdentifier.current === identifier) return;
+    openedIdentifier.current = identifier;
+    setResolving(true);
+    resolveQrIdentifier(identifier)
+      .then((person) => {
+        if (person) {
+          goCreate(person);
+        } else {
+          setResolveError("That code didn't match anyone on Cloud Klepto. Scan a code below or enter an email instead.");
+          setResolving(false);
+        }
+      })
+      .catch(() => {
+        setResolveError("Couldn't look that code up. Scan a code below or enter an email instead.");
+        setResolving(false);
+      });
+  }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // In-app scan: accepts both the new URL format and legacy JSON codes.
+  const handleScan = async (rawValue) => {
+    setScanning(false);
+    setResolving(true);
     try {
-      const data = JSON.parse(rawValue);
-      if (data && data.email) {
-        navigate("/create", {
-          state: {
-            borrower_name: data.name || "",
-            borrower_email: data.email,
-          },
-        });
+      const person = await resolveScannedQr(rawValue);
+      if (person) {
+        goCreate(person);
         return;
       }
+      setResolveError("That isn't a Cloud Klepto code we could match. Try again or enter an email instead.");
     } catch (e) {
-      // Not a valid Cloud Klepto QR — fall through to manual create
+      setResolveError("Couldn't look that code up. Try again or enter an email instead.");
     }
-    navigate("/create");
+    setResolving(false);
   };
 
   return (
@@ -64,6 +97,8 @@ export default function Scan() {
             <div className="text-center">
               <p className="font-semibold mb-1">Scan a user's QR code</p>
               <p className="text-sm text-muted-foreground">Point your camera at someone's Cloud Klepto QR to quickly start a loan</p>
+              {resolving && <p className="text-sm text-muted-foreground mt-2">Opening their code…</p>}
+              {resolveError && <p className="text-sm text-destructive mt-2">{resolveError}</p>}
             </div>
           </>
         )}

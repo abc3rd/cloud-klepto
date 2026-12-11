@@ -7,6 +7,7 @@ import { Send, X, QrCode } from "lucide-react";
 import { format, addDays } from "date-fns";
 import QRScanner from "./QRScanner";
 import HandleLookup from "./HandleLookup";
+import { resolveScannedQr } from "@/lib/qrPerson";
 
 const ITEM_PRESETS = ["Hammer", "Drill", "Ladder", "Camera", "Extension Cord", "Bike", "Lawn Mower"];
 const DURATIONS = [
@@ -29,14 +30,15 @@ export default function QuickRequestForm({ user, lender, pending, onSubmit, onLe
   const [customTo, setCustomTo] = useState(format(addDays(new Date(), 7), "yyyy-MM-dd"));
   const [message, setMessage] = useState("");
 
-  const handleScan = useCallback((raw) => {
+  // Accepts both the new URL QR format and legacy JSON codes.
+  const handleScan = useCallback(async (raw) => {
+    setScanning(false);
     try {
-      const data = JSON.parse(raw);
-      if (data?.email) onLenderScanned({ name: data.name || data.email, email: data.email });
+      const person = await resolveScannedQr(raw);
+      if (person) onLenderScanned(person);
     } catch (_) {
       /* not a Cloud Klepto QR — ignore */
     }
-    setScanning(false);
   }, [onLenderScanned]);
 
   const itemName = item === "Other" ? customItem : item;
