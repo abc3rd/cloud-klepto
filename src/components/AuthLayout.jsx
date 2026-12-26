@@ -25,6 +25,12 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
         {footer && (
           <p className="text-center text-sm text-muted-foreground mt-6">{footer}</p>
         )}
+        <p className="text-center text-sm mt-4">
+          Cloud Klepto — lend and borrow items with people you trust.{" "}
+          <a href="https://omegaui.com" className="font-medium hover:underline" style={{ color: "#ea00ea" }}>
+            ← Back to Omega UI
+          </a>
+        </p>
       </div>
     </div>
   );
